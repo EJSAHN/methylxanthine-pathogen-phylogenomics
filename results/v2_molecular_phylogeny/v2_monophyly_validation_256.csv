@@ -1,0 +1,16 @@
+rank,group,n_group,mrca_size,purity,largest_pure_subclade,monophyletic
+kingdom,Fungi,217,217,1.0,217,True
+kingdom,Stramenopila,39,39,1.0,39,True
+phylum,Ascomycota,157,157,1.0,157,True
+phylum,Basidiomycota,60,60,1.0,60,True
+phylum,Oomycota,39,39,1.0,39,True
+clade,Agaricales_Marasmiineae,33,45,0.7333,14,False
+clade,Amphisphaeriales,32,32,1.0,32,True
+clade,Botryosphaeriales,17,17,1.0,17,True
+clade,Cantharellales,6,51,0.1176,5,False
+clade,Colletotrichum,47,47,1.0,47,True
+clade,Fusarium,61,61,1.0,61,True
+clade,Mycenaceae,12,12,1.0,12,True
+clade,Oomycota,39,39,1.0,39,True
+clade,Pucciniales_BiotrophBench,9,9,1.0,9,True
+genus,Phytophthora,17,17,1.0,17,True

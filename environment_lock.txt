@@ -1,0 +1,26 @@
+Python: 3.10.19 | packaged by conda-forge | (main, Jan 26 2026, 23:39:36) [MSC v.1944 64 bit (AMD64)]
+Platform: Windows-10-10.0.26300-SP0
+
+=== Core Python Packages ===
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.2
+statsmodels==0.14.6
+matplotlib==3.10.8
+pyarrow==24.0.0
+Bio==1.86
+openpyxl==3.1.5
+requests==2.32.5
+fitz==1.26.7
+
+=== R / Bioconductor Packages ===
+R: R version 4.4.1 (2024-06-14 ucrt)
+limma==3.62.2
+edgeR==4.4.2
+ape==5.8.1
+nlme==3.1.164
+phangorn==2.12.1
+
+=== External Phylogenetics Binaries (Upstream MSA/ML Reconstruction) ===
+MAFFT==7.526 (--auto)
+IQ-TREE==2.4.0 (LG+G4 partitioned ML, 1,000 SH-aLRT, aBayes, 15 locus trees gCF/sCF, LG ML branch-length bootstrap)

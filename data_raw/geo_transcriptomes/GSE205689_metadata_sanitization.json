@@ -1,0 +1,15 @@
+{
+  "upstream_source": "NCBI GEO GSE205689 (Colletotrichum camelliae tea 24 hpi vs control; He et al. 2023)",
+  "original_filename": "GSE205689_gene_expression.xlsx",
+  "original_sha256": "9cf3310b5dab3d4ef1fe2f198f11c264f1ad1521edbe1801560787fecffc42bd",
+  "sanitized_sha256": "5c51bda20027f6a132bae20231b23abc89082aae192592d8663802e744a39a89",
+  "metadata_stripped": [
+    "xl/workbook.xml: removed upstream author local Windows x15ac:absPath attribute",
+    "docProps/core.xml: replaced upstream author username with 'NCBI GEO GSE205689'"
+  ],
+  "worksheet_cell_equality_verified": true,
+  "worksheets_verified": [
+    "Sheet1"
+  ],
+  "total_cells_verified_identical": 497933
+}

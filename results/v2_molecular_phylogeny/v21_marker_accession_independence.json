@@ -1,0 +1,16 @@
+{
+  "n_proteomes": 256,
+  "n_markers": 15,
+  "total_selected_marker_proteins": 3809,
+  "total_panel_proteins_checked": 294140,
+  "panel_vs_selected_marker_accession_overlap": 3,
+  "panel_vs_any_marker_accession_overlap": 3,
+  "panel_overlapping_accessions": [
+    "A0A0N0DC37",
+    "A0A9Q8WGL0",
+    "A0AAI9VHP2"
+  ],
+  "inter_marker_accession_overlaps": [],
+  "markers_with_multicopy_taxa_in_256": 14,
+  "total_multicopy_taxon_marker_cases_in_256": 30
+}

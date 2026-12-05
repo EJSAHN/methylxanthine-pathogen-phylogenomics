@@ -1,0 +1,7 @@
+family,pair_type,n_disjoint_pairs,n_strict_rbh,n_pocket_lt_scaffold_aa,median_aa_ratio,wilcoxon_p_aa_pocket_vs_scaffold,median_pocket_grantham_sub,median_scaffold_grantham_sub,median_delta_aromatic_pct,n_nonzero_delta_aromatic,n_cds_unsat_pairs,median_pocket_omega,median_scaffold_omega,n_omega_pocket_lt_scaffold,n_pocket_omega_zero,wilcoxon_p_omega_pocket_vs_scaffold
+UOX,MX_vs_NonMX,11,11,4,1.251,0.431640625,43.3,65.7,0.0,0,8,0.0926,0.0813,2,2,0.109375
+UOX,CTRL_NonMX_vs_NonMX,9,9,4,1.097,0.3828125,55.4,62.7,0.0,2,6,0.1595,0.0916,2,2,0.4375
+ABCG_Snq2,MX_vs_NonMX,12,12,8,0.65,0.26611328125,42.0,59.2,0.0,5,7,0.0311,0.0725,4,2,0.9375
+ABCG_Snq2,CTRL_NonMX_vs_NonMX,11,11,9,0.282,0.0322265625,36.6,61.2,0.0,1,8,0.0173,0.0619,6,4,0.3828125
+CYP53A1,MX_vs_NonMX,12,12,11,0.0,0.0068359375,40.5,62.4,0.0,1,7,0.0,0.0363,6,4,0.046875
+CYP53A1,CTRL_NonMX_vs_NonMX,11,11,11,0.0,0.0009765625,57.8,57.3,0.0,2,8,0.0,0.0585,7,5,0.0546875

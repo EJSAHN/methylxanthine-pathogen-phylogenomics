@@ -1,0 +1,4 @@
+gse,species,mapping_method,total_pathogen_genes,mapped_pfam_genes,mapped_pct,ambiguous_pfam_ties,strict_filtered_mapped,median_exact_aa_identity,median_aligned_query_coverage
+GSE205689,Colletotrichum camelliae,Author-supplied Pfam_description column,26206,10062,38.4,0,10062,,
+GSE226814,Moniliophthora roreri,Self-proteome 9-mer + exact alignment (UP000017559),21460,11622,54.16,549,10722,0.9967,1.0
+GSE226813,Moniliophthora perniciosa,Self-proteome M. perniciosa tax221103 + exact alignment,17726,8446,47.65,138,7588,0.9153,0.9832

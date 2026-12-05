@@ -1,0 +1,24 @@
+{
+  "version": "v2.3_final",
+  "generated_utc": "2026-12-05T17:55:13Z",
+  "authoritative_tree": "results/v2_molecular_phylogeny/v21_ml_tree_256_rooted.nwk",
+  "max_abs_branch_length_diff_vs_newick": 0.0,
+  "files": {
+    "results/v2_molecular_phylogeny/v21_ml_tree_256_rooted.nwk": "93519cd8e4d30e34cf57d1718b1fa966c9dbe5fbea005278f48e20f7105241bb",
+    "results/v2_molecular_phylogeny/v21_ml_patristic_256.parquet": "7c7977affe8a0c39a71a1bd8117db83a1cd59befdb81b025c40beb3485b86223",
+    "results/v2_molecular_phylogeny/v21_ml_vcv_corr_256.parquet": "ae97a22c9cf8310002dcbfaa1d0e0de180f0af05b734e314f843e6e626d9043c",
+    "results/v2_molecular_phylogeny/v21_ml_vcv_raw_256.parquet": "230bd5a461a537e95bc9a98b920d4590020189c20452fc468ca1a4f4b822f476",
+    "results/v2_stats/v2_species_branch_shifts_c1.csv": "e0a8da8d7503478fde7051aa207de8055af28f552e490ca0f7ac78eedffe66ce",
+    "results/v2_stats/v2_phylogenetic_branch_shifts.csv": "817638118925353f96276124c780499acc10457ffcc0312a140c29dab9d6042d",
+    "results/v2_stats/v2_pgls_standard_and_ou.csv": "00b3f82d5e96baa0d47d820c754f8db04eaa346de06a80289de0609902eabd9e",
+    "results/v2_stats/v21_multitree_pgls_sensitivity.csv": "bfd9e8de92298aefa6db7c3b1325c25b018c2cd128bf649ba8694f772f3bdcf6",
+    "results/v2_stats/v22_pgls_power_and_mde_simulation.csv": "64c6def2d354ae5640d5224771fccba2d202a602c081a3fa41c4ccda1a139931",
+    "results/v2_stats/v23_pgls_effect_intervals.csv": "4a5bb048e67c9ec51ffabe65fbe3a82579d29b153dd7841de8d14825bf490fc3",
+    "results/v2_structure_selection/v22_control_caliper_nj_vs_ml.csv": "9dfd898e14662dedb40df224cd3000267035bf6a00ef2c70dcfc15e6a14dae9d",
+    "results/v23_pilot/stage0_candidate_accessibility_ledger.csv": "0c1c5984c046200d0d81919ce54d70bb4a8fe15b9bb0a3690c560d854b6218e3",
+    "results/v23_pilot/stage1a_clade_paralog_summary.csv": "2d6d12113ee6e8bb0339c3569ec4d6153592d8c023dcd6f845c9f2b84524f70c",
+    "results/v23_pilot/stage1b_paralog_heterogeneity_summary.csv": "914c416daddfd58f4e410b6ee22e50c75de8cf6b6b0b99781bd675f72263c234",
+    "results/v23_pilot/stage1_pilot_verdict.json": "fd4bdbab3c82dc50c58945e3463eb72eaeee2a94483259927d87b63435c8ef77"
+  },
+  "newline_policy": "LF-canonical SHA-256 for text files (raw bytes for binary parquets)"
+}

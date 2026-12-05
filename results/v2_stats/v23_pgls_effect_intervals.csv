@@ -1,0 +1,10 @@
+dataset,feature,phylo_spec,n,n_mx,lambda_hat,beta,se,ci95_lo,ci95_hi,fold_change_est,fold_change_ci95_lo,fold_change_ci95_hi,p_two_sided,interval_scope
+Fungi_C1_n200,Y_CYP450,ML_CorrKernel_lam995,200,13,0.995,0.0076,0.056,-0.1029,0.1181,1.005,0.931,1.085,0.8924,model_conditional_nominal_t_CI_ML_correlation_lambda_PGLS
+Fungi_C1_n200,Y_MATE,ML_CorrKernel_lam995,200,13,0.9888,0.0507,0.0677,-0.0827,0.1841,1.036,0.944,1.136,0.4543,model_conditional_nominal_t_CI_ML_correlation_lambda_PGLS
+Fungi_C1_n200,Y_Urate_Oxidase,ML_CorrKernel_lam995,200,13,0.9919,0.0164,0.071,-0.1236,0.1563,1.011,0.918,1.114,0.8179,model_conditional_nominal_t_CI_ML_correlation_lambda_PGLS
+Fungi_C1_n200,Y_ALDH,ML_CorrKernel_lam995,200,13,0.9939,0.0517,0.0528,-0.0523,0.1558,1.036,0.964,1.114,0.3282,model_conditional_nominal_t_CI_ML_correlation_lambda_PGLS
+Fungi_C1_n200,Y_MFS_1,ML_CorrKernel_lam995,200,13,0.995,0.0138,0.0401,-0.0653,0.093,1.01,0.956,1.067,0.7304,model_conditional_nominal_t_CI_ML_correlation_lambda_PGLS
+Fungi_C1_n200,Y_ABCG_Any_unique,ML_CorrKernel_lam995,200,13,0.995,0.0197,0.0579,-0.0944,0.1338,1.014,0.937,1.097,0.7334,model_conditional_nominal_t_CI_ML_correlation_lambda_PGLS
+Fungi_C1_n200,Y_ABCG_Full_PDR,ML_CorrKernel_lam995,200,13,0.9944,-0.0221,0.0611,-0.1427,0.0985,0.985,0.906,1.071,0.7181,model_conditional_nominal_t_CI_ML_correlation_lambda_PGLS
+Fungi_C1_n200,Y_Sugar_tr,ML_CorrKernel_lam995,200,13,0.995,0.0225,0.0433,-0.0628,0.1079,1.016,0.957,1.078,0.6032,model_conditional_nominal_t_CI_ML_correlation_lambda_PGLS
+Fungi_C1_n200,Y_MOD_Housekeeping,ML_CorrKernel_lam995,200,13,0.919,-0.0298,0.0284,-0.0858,0.0262,0.98,0.942,1.018,0.2954,model_conditional_nominal_t_CI_ML_correlation_lambda_PGLS

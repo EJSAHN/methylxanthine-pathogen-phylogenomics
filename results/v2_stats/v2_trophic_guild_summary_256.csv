@@ -1,0 +1,14 @@
+guild,n,median_proteins,median_CYP450,iqr_CYP450,median_ABCG_Any,median_ABCG_FullPDR,median_MFS_1,median_Sugar_tr,median_UOX,median_CYP_vs_ABCG_log2
+Ctrl_Nicotine (Fungi),1,13348,214.0,214.0-214.0,19.0,18.0,344.0,128.0,1.0,3.459
+Ctrl_Nicotine (Stramenopila),1,26477,38.0,38.0-38.0,92.0,41.0,65.0,62.0,2.0,-1.265
+Fungi: Ambiguous Host-Boundary Complex,7,15372,233.0,220.0-261.5,17.0,16.0,404.0,181.0,1.0,3.668
+Fungi: MX Fastidious Xylem Biotroph (C. theobromae),1,9256,96.0,96.0-96.0,6.0,6.0,110.0,45.0,2.0,3.892
+Fungi: MX Hemibiotroph / Necrotroph / Endophyte,12,16708,265.5,226.5-276.5,16.0,15.0,333.0,125.0,1.0,4.012
+Fungi: Non-MX Plant Pathogen / Symbiont,142,14169,159.0,128.0-207.8,17.0,16.0,318.5,121.0,1.0,3.256
+Fungi: Non-MX Wood / Litter Saprotroph,45,13684,160.0,130.0-217.0,8.0,7.0,180.0,50.0,1.0,4.349
+Fungi: Obligate Biotroph (Pucciniales),9,17220,18.0,17.0-27.0,10.0,9.0,47.0,19.0,1.0,1.222
+Oomycota: Aquatic / Animal / Mycoparasite (Non-Plant),10,14204,32.0,14.5-43.0,42.0,13.5,50.0,42.0,1.0,-0.259
+Oomycota: MX Plant Hemibiotroph (Phytophthora),3,24468,29.0,28.0-31.0,90.0,36.0,40.0,52.0,1.0,-1.476
+Oomycota: Non-MX Plant Hemibiotroph (Phytophthora),13,18551,31.0,28.0-37.0,83.0,36.0,43.0,56.0,2.0,-1.295
+Oomycota: Non-MX Plant Necrotroph/Root (Pythiales/Aph.),2,17587,63.0,51.0-75.0,60.5,29.5,63.5,62.5,1.0,-0.045
+Oomycota: Obligate Biotroph (Downy Mildew / Albugo),10,11526,11.5,8.2-14.8,16.0,10.5,24.0,24.0,1.0,-0.555

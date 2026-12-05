@@ -1,0 +1,17 @@
+gse,species,exposure_type,contrast,subfamily,n_expressed_paralogs,n_up_ge1_lfc,n_down_le_m1_lfc,median_lfc,min_lfc,max_lfc,top_up_gene,top_up_lfc,top_down_gene,top_down_lfc
+GSE214902,S. cerevisiae,Direct_Alkaloid_Benchmark,50mM_Caffeine_vs_Ctrl,UOX_PF01014,0,0,0,,,,NONE,,NONE,
+GSE214902,S. cerevisiae,Direct_Alkaloid_Benchmark,50mM_Caffeine_vs_Ctrl,ABCG_PDR_PF06422_PF01061,11,6,0,1.208,-0.72,3.015,PDR5,3.015,PDR12,-0.72
+GSE205689,C. camelliae,MX_InPlanta_Discovery,Tea_24hpi_vs_Ctrl,UOX_PF01014,1,1,0,3.006,3.006,3.006,CC_14052,3.006,CC_14052,3.006
+GSE205689,C. camelliae,MX_InPlanta_Discovery,Tea_24hpi_vs_Ctrl,ABCG_PDR_PF06422_PF01061,12,4,3,0.579,-5.468,3.466,CC_5708,3.466,CC_23957,-5.468
+GSE226814,M. roreri,MX_InPlanta_Discovery,Cacao_30dpi_vs_Mycelium,UOX_PF01014,1,1,0,2.144,2.144,2.144,MrorC26_Group10.ver1.0.g057160.m01,2.144,MrorC26_Group10.ver1.0.g057160.m01,2.144
+GSE226814,M. roreri,MX_InPlanta_Discovery,Cacao_30dpi_vs_Mycelium,ABCG_PDR_PF06422_PF01061,9,2,5,-1.839,-2.45,4.01,MrorC26_Group5.ver1.0.g139150.m01,4.01,MrorC26_Group2.ver1.0.g091550.m01,-2.45
+GSE226814,M. roreri,MX_InPlanta_Discovery,Cacao_60dpi_vs_Mycelium,UOX_PF01014,1,1,0,1.514,1.514,1.514,MrorC26_Group10.ver1.0.g057160.m01,1.514,MrorC26_Group10.ver1.0.g057160.m01,1.514
+GSE226814,M. roreri,MX_InPlanta_Discovery,Cacao_60dpi_vs_Mycelium,ABCG_PDR_PF06422_PF01061,9,5,2,1.986,-1.555,6.311,MrorC26_Group2.ver1.0.g088240.m01,6.311,MrorC26_Group10.ver1.0.g041870.m01,-1.555
+GSE226813,M. perniciosa,MX_InPlanta_Discovery,Cacao_GreenBroom_vs_Mycelium,UOX_PF01014,1,0,0,0.901,0.901,0.901,Mper.PacBio.PsGc_0.g1467.t1,0.901,Mper.PacBio.PsGc_0.g1467.t1,0.901
+GSE226813,M. perniciosa,MX_InPlanta_Discovery,Cacao_GreenBroom_vs_Mycelium,ABCG_PDR_PF06422_PF01061,7,3,2,-0.161,-2.949,7.168,Mper.PacBio.PsGc_0.g2702.t1,7.168,Mper.PacBio.PsGc_4.g809.t1,-2.949
+GSE226813,M. perniciosa,MX_InPlanta_Discovery,Cacao_NecroticBroom_vs_Mycelium,UOX_PF01014,1,0,1,-2.028,-2.028,-2.028,Mper.PacBio.PsGc_0.g1467.t1,-2.028,Mper.PacBio.PsGc_0.g1467.t1,-2.028
+GSE226813,M. perniciosa,MX_InPlanta_Discovery,Cacao_NecroticBroom_vs_Mycelium,ABCG_PDR_PF06422_PF01061,7,5,1,1.535,-1.295,3.677,Mper.PacBio.PsGc_4.g809.t1,3.677,Mper.PacBio.PsGc_0.g2703.t1,-1.295
+GSE34632,C. graminicola,NonMX_InPlanta_Control,Maize_Biotrophic_vs_Appressoria,UOX_PF01014,1,0,0,-0.616,-0.616,-0.616,GLRG_00408,-0.616,GLRG_00408,-0.616
+GSE34632,C. graminicola,NonMX_InPlanta_Control,Maize_Biotrophic_vs_Appressoria,ABCG_PDR_PF06422_PF01061,13,1,7,-1.342,-3.67,1.422,GLRG_09285,1.422,GLRG_07666,-3.67
+GSE34632,C. graminicola,NonMX_InPlanta_Control,Maize_Necrotrophic_vs_Appressoria,UOX_PF01014,1,0,0,-0.111,-0.111,-0.111,GLRG_00408,-0.111,GLRG_00408,-0.111
+GSE34632,C. graminicola,NonMX_InPlanta_Control,Maize_Necrotrophic_vs_Appressoria,ABCG_PDR_PF06422_PF01061,14,3,5,-0.558,-4.246,1.698,GLRG_09285,1.698,GLRG_07666,-4.246

@@ -1,0 +1,6 @@
+protocol/*.json text eol=lf
+protocol/*.txt text eol=lf
+*.py text eol=lf
+*.R text eol=lf
+*.csv text eol=lf
+*.md text eol=lf

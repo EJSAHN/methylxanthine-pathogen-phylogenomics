@@ -1,0 +1,4 @@
+template_key,accession,verified_organism,recommended_name,gene_names,ec_numbers,length_aa,sequence_sha256,gate_status
+UOX,Q00511,Aspergillus flavus,Uricase,uaZ,1.7.3.3,302,cb5dbe78672345fa69aa22b22567f43efc9977817af32cb2cf2c98ec1852f877,PASS
+ABCG_Snq2,P32568,Saccharomyces cerevisiae (strain ATCC 204508 / S288c),Protein SNQ2,SNQ2,,1501,1336451a129fb7ae77c21ede3e2187c19e5765149e4582717ad0fe03e2b41580,PASS
+CYP53A1,P17549,Aspergillus niger,Benzoate 4-monooxygenase bphA,bphA,1.14.14.92,517,f9dcd9f4a44472cf53c93a66bc4e95273136f6483693690c7116c087ba2c2a62,PASS

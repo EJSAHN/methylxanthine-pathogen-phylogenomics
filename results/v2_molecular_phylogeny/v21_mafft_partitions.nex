@@ -1,0 +1,18 @@
+#nexus
+begin sets;
+    charset PF09384 = 1-495;
+    charset PF01536 = 496-878;
+    charset PF08161 = 879-2054;
+    charset PF09088 = 2055-2803;
+    charset PF06732 = 2804-3386;
+    charset PF01025 = 3387-3596;
+    charset PF09745 = 3597-3931;
+    charset PF01157 = 3932-4091;
+    charset PF11698 = 4092-4514;
+    charset PF06883 = 4515-5686;
+    charset PF10213 = 5687-5907;
+    charset PF17406 = 5908-6960;
+    charset PF01503 = 6961-7782;
+    charset PF05148 = 7783-8080;
+    charset PF05285 = 8081-8777;
+end;

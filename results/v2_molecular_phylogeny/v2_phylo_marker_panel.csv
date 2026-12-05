@@ -1,0 +1,23 @@
+pfam,short_name,description,proteomes_present,pct_present,single_copy_proteomes,median_length_aa,cooccurs_with_selected,selected
+PF09384,UTP15_C,UTP15 C terminal,254,97.69,253,528.0,False,1
+PF01536,SAM_decarbox,Adenosylmethionine decarboxylase,254,97.69,253,499.0,False,1
+PF08161,RRP12_HEAT,"Ribosomal RNA-processing protein 12, HEAT repeats",255,98.08,253,1243.0,False,1
+PF09088,MIF4G_like,MIF4G like,254,97.69,253,808.0,False,1
+PF06732,Pescadillo_N,Pescadillo N-terminus,256,98.46,252,657.0,False,1
+PF01025,GrpE,GrpE,253,97.31,252,242.0,False,1
+PF09745,NSRP1_N,"Nuclear speckle splicing regulatory protein 1, N-terminal",254,97.69,252,400.0,False,1
+PF01157,Ribosomal_L21e,Ribosomal protein L21e,256,98.46,252,160.0,False,1
+PF09090,MIF4G_like_2,MIF4G like,253,97.31,252,808.0,True,0
+PF11698,V-ATPase_H_C,V-ATPase subunit H,255,98.08,252,478.0,False,1
+PF06883,RNA_pol_Rpa2_4,"RNA polymerase I, Rpa2 specific domain",253,97.31,252,1225.0,False,1
+PF10213,MRP-S28,Mitochondrial ribosomal subunit protein,251,96.54,251,378.0,False,1
+PF17406,Nrap_D5,Nrap protein PAP/OAS1-like domain 5,254,97.69,251,1105.0,False,1
+PF01503,PRA-PH,Phosphoribosyl-ATP pyrophosphohydrolase,253,97.31,251,854.0,False,1
+PF05148,Methyltransf_8,Hypothetical methyltransferase,253,97.31,251,492.0,False,1
+PF05285,SDA1_dom,"SDA1, conserved domain",254,97.69,251,741.0,False,1
+PF01257,2Fe-2S_thioredx,Thioredoxin-like [2Fe-2S] ferredoxin,254,97.69,251,260.0,False,0
+PF01115,F_actin_cap_B,"F-actin capping protein, beta subunit",254,97.69,251,283.0,False,0
+PF09439,SRPRB,Signal recognition particle receptor beta subunit,254,97.69,251,284.0,False,0
+PF01191,RNA_pol_Rpb5_C,"RNA polymerase Rpb5, C-terminal domain",251,96.54,250,230.0,False,0
+PF06658,DUF1168,Protein of unknown function (DUF1168),251,96.54,250,211.0,False,0
+PF16881,LIAS_N,N-terminal domain of lipoyl synthase of Radical_SAM family,250,96.15,250,411.0,False,0

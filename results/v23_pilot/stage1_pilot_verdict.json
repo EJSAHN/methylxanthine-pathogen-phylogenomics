@@ -1,0 +1,16 @@
+{
+  "pilot_scope": "Exploratory Subfamily Accessibility, All-Paralog Architecture, and Descriptive Gene-Level Expression Diagnostic",
+  "target_clades": [
+    "Colletotrichum",
+    "Agaricales_Marasmiineae",
+    "Fusarium"
+  ],
+  "criterion_1_replicated_lomo_architecture_metrics": {},
+  "criterion_1_met": false,
+  "criterion_2_independent_direct_alkaloid_public_matrix": false,
+  "criterion_2_note": "Wang et al. (2025) D. tabescens lacks a public SRA/GEO accession or full count matrix in published text; existing GEO in planta series are discovery datasets confounded with general host infection.",
+  "abcg_bidirectional_paralog_heterogeneity_contrasts": "7/8",
+  "abcg_bidirectional_criterion": "descriptive_fold_change_counts_log2FC_ge_1_and_le_m1_not_gene_level_FDR_DEGs",
+  "decision": "NO_REPLICATED_SUBFAMILY_SIGNAL_IN_AVAILABLE_DATA",
+  "scientific_interpretation": "Across Colletotrichum, Agaricales_Marasmiineae, and Fusarium, neither length-proxy intact UOX (PF01014) nor tripartite ABC-G/PDR (PF00005+PF01061+PF06422) copy counts show a replicated, leave-one-out-stable shift across >=2 independent MX clades. At the individual gene level, ABC-G/PDR paralogs display descriptive bidirectional fold changes (at least one paralog log2FC >= 1 and one <= -1) in 7/8 tested contrasts (including both MX hosts and Non-MX maize), while no verified multi-clade public direct-alkaloid RNA-seq count matrix was identified among the screened candidates to separate alkaloid-specific induction from general infection programs. Under the decision criteria defined prior to pilot execution, current public data do not support expanding into a multi-clade subfamily follow-up within this study."
+}

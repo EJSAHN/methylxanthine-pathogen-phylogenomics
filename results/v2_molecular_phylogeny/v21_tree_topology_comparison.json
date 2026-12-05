@@ -1,0 +1,125 @@
+{
+  "rf_norm_ml_vs_masked": 0.05534,
+  "rf_raw_ml_vs_masked": 28,
+  "rf_norm_ml_vs_nj": 0.26877,
+  "rf_raw_ml_vs_nj": 136,
+  "chronos_depth_sd": 0.0,
+  "ml_root_to_tip_cv": 0.117,
+  "n_taxa": 256,
+  "n_markers": 15,
+  "mafft_trimmed_aa_sites": 8777,
+  "n_internal_nodes_with_support": 253,
+  "median_boot50_all_nodes": 100.0,
+  "pct_nodes_boot50_ge90": 61.0,
+  "median_sh_alrt_all_nodes": 100.0,
+  "pct_nodes_sh_alrt_ge80": 90.1,
+  "median_abayes_all_nodes": 1.0,
+  "pct_nodes_abayes_ge095": 93.7,
+  "partition_sites": [
+    {
+      "pfam": "PF09384",
+      "start": 1,
+      "end": 495,
+      "raw_cols": 2778,
+      "trimmed_cols": 495
+    },
+    {
+      "pfam": "PF01536",
+      "start": 496,
+      "end": 878,
+      "raw_cols": 2205,
+      "trimmed_cols": 383
+    },
+    {
+      "pfam": "PF08161",
+      "start": 879,
+      "end": 2054,
+      "raw_cols": 4046,
+      "trimmed_cols": 1176
+    },
+    {
+      "pfam": "PF09088",
+      "start": 2055,
+      "end": 2803,
+      "raw_cols": 4616,
+      "trimmed_cols": 749
+    },
+    {
+      "pfam": "PF06732",
+      "start": 2804,
+      "end": 3386,
+      "raw_cols": 2683,
+      "trimmed_cols": 583
+    },
+    {
+      "pfam": "PF01025",
+      "start": 3387,
+      "end": 3596,
+      "raw_cols": 2016,
+      "trimmed_cols": 210
+    },
+    {
+      "pfam": "PF09745",
+      "start": 3597,
+      "end": 3931,
+      "raw_cols": 1939,
+      "trimmed_cols": 335
+    },
+    {
+      "pfam": "PF01157",
+      "start": 3932,
+      "end": 4091,
+      "raw_cols": 1007,
+      "trimmed_cols": 160
+    },
+    {
+      "pfam": "PF11698",
+      "start": 4092,
+      "end": 4514,
+      "raw_cols": 2411,
+      "trimmed_cols": 423
+    },
+    {
+      "pfam": "PF06883",
+      "start": 4515,
+      "end": 5686,
+      "raw_cols": 2901,
+      "trimmed_cols": 1172
+    },
+    {
+      "pfam": "PF10213",
+      "start": 5687,
+      "end": 5907,
+      "raw_cols": 3615,
+      "trimmed_cols": 221
+    },
+    {
+      "pfam": "PF17406",
+      "start": 5908,
+      "end": 6960,
+      "raw_cols": 2916,
+      "trimmed_cols": 1053
+    },
+    {
+      "pfam": "PF01503",
+      "start": 6961,
+      "end": 7782,
+      "raw_cols": 2117,
+      "trimmed_cols": 822
+    },
+    {
+      "pfam": "PF05148",
+      "start": 7783,
+      "end": 8080,
+      "raw_cols": 2013,
+      "trimmed_cols": 298
+    },
+    {
+      "pfam": "PF05285",
+      "start": 8081,
+      "end": 8777,
+      "raw_cols": 2848,
+      "trimmed_cols": 697
+    }
+  ]
+}

@@ -1,0 +1,313 @@
+{
+  "protocol_id": "P23-2026-V1-PREANALYSIS",
+  "created_utc": "2026-12-04T04:56:36Z",
+  "project": "Convergent vs Divergent Counter-Adaptation of Fungal and Oomycete Pathogens to Plant Methylxanthines",
+  "random_seed": 20261203,
+  "permutation_replicates": 10000,
+  "completeness_floor_busco_pct": 65.0,
+  "strict_sensitivity_busco_pct": 80.0,
+  "roster_summary": {
+    "total_reference_proteomes": 260,
+    "primary_contrast_proteomes": 251,
+    "independent_mx_clades": 8,
+    "clades": [
+      "Agaricales_Marasmiineae",
+      "Amphisphaeriales",
+      "Botryosphaeriales",
+      "Cantharellales",
+      "Colletotrichum",
+      "Fusarium",
+      "Mycenaceae",
+      "Oomycota"
+    ],
+    "mx_strict_specialists": 6,
+    "mx_associated_total": 16,
+    "pyridine_alkaloid_controls": 2,
+    "non_mx_sisters": 233,
+    "obligate_biotroph_rust_benchmark": 9,
+    "species_roster_sha256": "65caa1b5a4d70b0d111ed6662b175cb371a2ef6b8cca39d56ce610ceeed0dad1"
+  },
+  "hypotheses": {
+    "H1_Convergent_Expansion": "Independent MX-host lineages across Ascomycota, Basidiomycota, and Oomycota uniformly expand the same canonical methylxanthine detoxification (CYP450, purine catabolism) and/or efflux (ABC-G/PDR, MFS) families relative to matched non-MX sisters, controlling for proteome size, BUSCO completeness, and clade.",
+    "H2_Divergent_Asymmetric_Escape": "Counter-adaptation is phylogenetically and trophically asymmetric (significant Clade x Pathway or Kingdom/Phylum x Pathway interaction): fungal hemibiotrophs/necrotrophs vs oomycete hemibiotrophs vs fastidious/obligate biotrophs deploy distinct enzymatic degradation, active efflux, or metabolic streamlining strategies.",
+    "H3_Specificity_and_Negative_Controls": "Observed MX-associated shifts exceed neutral housekeeping controls (Module D1, 8 Pfam families), general plant-pathogen virulence/nutrient controls (Module D2, 7 Pfam families incl. Sugar_tr paired vs MFS_1), non-MX random-pair permutation nulls, and pyridine-alkaloid (nicotine) host controls (C. tabaci, P. nicotianae).",
+    "H4_Molecular_and_Structural_Remodeling": "Key detoxification/efflux orthologs in MX specialists exhibit accelerated divergence or convergent physicochemical remodeling of active-site / binding-pocket cavities (volume, aromatic pi-stacking density, caffeine/theobromine docking affinity) relative to non-MX sister orthologs in AlphaFold DB 3D structures.",
+    "H5_In_Planta_Transcriptomic_Validation": "Detoxification and/or efflux modules identified from comparative genomics are significantly induced in planta during host colonization in public GEO RNA-seq datasets of MX-host pathogens (M. roreri, M. perniciosa, C. camelliae, C. fructicola) vs non-MX sister pathogens (C. graminicola, C. higginsianum, P. sojae, P. infestans) and in fungal caffeine-exposure benchmarks (S. cerevisiae)."
+  },
+  "pfam_panel": {
+    "PF00067": {
+      "module": "Phase1_Oxidation",
+      "short_name": "CYP450",
+      "description": "Cytochrome P450 monooxygenase (rate-limiting fungal N-demethylase)"
+    },
+    "PF00258": {
+      "module": "Phase1_Oxidation",
+      "short_name": "CPR_Flavodoxin",
+      "description": "Flavodoxin / CYP450 reductase electron-transfer domain"
+    },
+    "PF00175": {
+      "module": "Phase1_Oxidation",
+      "short_name": "CPR_Oxidored_NAD",
+      "description": "Oxidoreductase NAD-binding domain (CYP450 reductase partner)"
+    },
+    "PF00743": {
+      "module": "Phase1_Oxidation",
+      "short_name": "FMO",
+      "description": "Flavin-binding monooxygenase-like (xenobiotic N-oxidation)"
+    },
+    "PF01494": {
+      "module": "Phase1_Oxidation",
+      "short_name": "FAD_Monoox",
+      "description": "FAD-binding monooxygenase (aromatic/alkaloid hydroxylase)"
+    },
+    "PF00355": {
+      "module": "Phase1_Oxidation",
+      "short_name": "Rieske",
+      "description": "Rieske [2Fe-2S] domain (bacterial ndmA/B fold benchmark)"
+    },
+    "PF00171": {
+      "module": "Phase1_Formaldehyde_GSH",
+      "short_name": "ALDH",
+      "description": "Aldehyde dehydrogenase (detoxifies formaldehyde from N-demethylation)"
+    },
+    "PF00043": {
+      "module": "Phase1_Formaldehyde_GSH",
+      "short_name": "GST_C",
+      "description": "Glutathione S-transferase C-terminal domain (Phase II/HCHO-GSH)"
+    },
+    "PF02798": {
+      "module": "Phase1_Formaldehyde_GSH",
+      "short_name": "GST_N",
+      "description": "Glutathione S-transferase N-terminal domain"
+    },
+    "PF00756": {
+      "module": "Phase1_Formaldehyde_GSH",
+      "short_name": "FGH_Esterase",
+      "description": "Putative esterase / S-formylglutathione hydrolase (HCHO catabolism)"
+    },
+    "PF02738": {
+      "module": "Purine_Catabolism",
+      "short_name": "XDH_Molybdopt_C",
+      "description": "Molybdopterin-binding C-terminal (xanthine dehydrogenase/oxidase)"
+    },
+    "PF01315": {
+      "module": "Purine_Catabolism",
+      "short_name": "XDH_Ald_Xan_dh_C",
+      "description": "Aldehyde/xanthine dehydrogenase C-terminal domain"
+    },
+    "PF01014": {
+      "module": "Purine_Catabolism",
+      "short_name": "Urate_Oxidase",
+      "description": "Urate oxidase / uricase (uric acid -> 5-hydroxyisourate)"
+    },
+    "PF03561": {
+      "module": "Purine_Catabolism",
+      "short_name": "Allantoicase",
+      "description": "Allantoicase (allantoate -> urea + ureidoglycolate)"
+    },
+    "PF00449": {
+      "module": "Purine_Catabolism",
+      "short_name": "Urease",
+      "description": "Urease alpha-subunit (terminal purine-ring N salvage)"
+    },
+    "PF00860": {
+      "module": "Purine_Transport",
+      "short_name": "Xan_Ur_Permease",
+      "description": "Xanthine/uracil permease family (NCS2/NAT)"
+    },
+    "PF02133": {
+      "module": "Purine_Transport",
+      "short_name": "Purine_Cyt_Perm",
+      "description": "Permease for cytosine/purines/uracil/allantoin (NCS1)"
+    },
+    "PF00005": {
+      "module": "Efflux_ABC",
+      "short_name": "ABC_tran",
+      "description": "ABC transporter ATP-binding cassette (total ABC superfamily)"
+    },
+    "PF06422": {
+      "module": "Efflux_ABC",
+      "short_name": "ABC_G_CDR",
+      "description": "CDR ABC transporter (ABC-G/PDR canonical eukaryotic caffeine pump)"
+    },
+    "PF01061": {
+      "module": "Efflux_ABC",
+      "short_name": "ABC2_membrane",
+      "description": "ABC-2 type transmembrane domain (ABC-G/PDR topology)"
+    },
+    "PF00664": {
+      "module": "Efflux_ABC",
+      "short_name": "ABC_B_MDR",
+      "description": "ABC-B/MDR transmembrane domain"
+    },
+    "PF07690": {
+      "module": "Efflux_MFS_MATE",
+      "short_name": "MFS_1",
+      "description": "Major Facilitator Superfamily (drug:H+ antiporters DHA1/DHA2)"
+    },
+    "PF01554": {
+      "module": "Efflux_MFS_MATE",
+      "short_name": "MATE",
+      "description": "Multidrug and toxic compound extrusion antiporter"
+    },
+    "PF00177": {
+      "module": "Control_Housekeeping",
+      "short_name": "Ribosomal_S7",
+      "description": "Ribosomal protein S7 (neutral single/low-copy control)"
+    },
+    "PF00203": {
+      "module": "Control_Housekeeping",
+      "short_name": "Ribosomal_S19",
+      "description": "Ribosomal protein S19 (neutral housekeeping control)"
+    },
+    "PF00091": {
+      "module": "Control_Housekeeping",
+      "short_name": "Tubulin",
+      "description": "Tubulin/FtsZ GTPase domain (cytoskeletal housekeeping control)"
+    },
+    "PF00125": {
+      "module": "Control_Housekeeping",
+      "short_name": "Histone",
+      "description": "Core histone H2A/H2B/H3/H4 (chromatin housekeeping control)"
+    },
+    "PF00227": {
+      "module": "Control_Housekeeping",
+      "short_name": "Proteasome",
+      "description": "Proteasome subunit (core proteostasis control)"
+    },
+    "PF00009": {
+      "module": "Control_Housekeeping",
+      "short_name": "GTP_EFTU",
+      "description": "Translation elongation factor Tu/1A GTPase domain"
+    },
+    "PF00623": {
+      "module": "Control_Housekeeping",
+      "short_name": "RNA_pol_Rpb1",
+      "description": "RNA polymerase Rpb1 domain 2 (core transcription control)"
+    },
+    "PF00118": {
+      "module": "Control_Housekeeping",
+      "short_name": "Cpn60_TCP1",
+      "description": "TCP-1/cpn60 chaperonin family (core folding control)"
+    },
+    "PF00083": {
+      "module": "Control_Virulence_Nutrient",
+      "short_name": "Sugar_tr",
+      "description": "Sugar (and other) MFS transporter (paired nutrient control for MFS_1)"
+    },
+    "PF00150": {
+      "module": "Control_Virulence_Nutrient",
+      "short_name": "GH5_Cellulase",
+      "description": "Glycosyl hydrolase family 5 (cell-wall degradation control)"
+    },
+    "PF00295": {
+      "module": "Control_Virulence_Nutrient",
+      "short_name": "GH28_Pectinase",
+      "description": "Glycosyl hydrolase family 28 (pectin degradation control)"
+    },
+    "PF01083": {
+      "module": "Control_Virulence_Nutrient",
+      "short_name": "Cutinase",
+      "description": "Cutinase (cuticle penetration control)"
+    },
+    "PF00069": {
+      "module": "Control_Virulence_Nutrient",
+      "short_name": "Pkinase",
+      "description": "Protein kinase domain (general signaling expansion control)"
+    },
+    "PF00172": {
+      "module": "Control_Virulence_Nutrient",
+      "short_name": "Zn2Cys6_TF",
+      "description": "Fungal Zn(2)-Cys(6) binuclear cluster transcription factor"
+    },
+    "PF03142": {
+      "module": "Control_Virulence_Nutrient",
+      "short_name": "Chitin_synth_2",
+      "description": "Chitin synthase (fungal cell wall biosynthesis control)"
+    }
+  },
+  "statistical_design": {
+    "primary_metric": "Proteome-size-normalized log2 count per 10,000 proteins: log2((count + 0.5) / (total_proteins / 10000.0))",
+    "secondary_metric": "Clade-standardized residual z-score controlling for log(total_proteins) and BUSCO completeness (%)",
+    "primary_tests": [
+      "Clade-fixed-effects OLS / linear mixed model (MX_any and MX_strict and ordinal MX_tier, adjusted for log_proteins + busco_pct)",
+      "Within-clade exact stratified permutation test (B = 10,000 permutations within clade preserving clade-level MX counts)",
+      "Non-MX random-pair negative-control permutation benchmark (B = 10,000)",
+      "Phylogenetic Generalized Least Squares (PGLS / Brownian + Pagel's lambda) on empirical proteome-wide Pfam-profile / conserved-protein distance phylogeny",
+      "Formal Kingdom/Phylum x Module and Clade x Module interaction tests (Wald/likelihood ratio + permutation) testing H1 (Convergent) vs H2 (Asymmetric Escape)",
+      "Benjamini-Hochberg FDR multiple-testing correction across the 23 detoxification/efflux families (q < 0.05)"
+    ],
+    "sensitivity_analyses": [
+      "S1: Strict MX specialists only (mx_tier == 2, 6 clades) vs Non-MX",
+      "S2: High-completeness subset (BUSCO >= 80%)",
+      "S3: Exclude obligate biotrophs from Oomycota Non-MX sisters (hemibiotroph-only Phytophthora contrast)",
+      "S4: Raw negative-binomial GLM with offset=log(total_proteins) + clade fixed effects",
+      "S5: Leave-one-clade-out (LOCO) jackknife stability across all 8 clades"
+    ]
+  },
+  "geo_transcriptome_panel": [
+    {
+      "gse": "GSE226814",
+      "species": "Moniliophthora roreri",
+      "clade": "Agaricales_Marasmiineae",
+      "mx_group": "MX_strict",
+      "host": "Theobroma cacao"
+    },
+    {
+      "gse": "GSE226813",
+      "species": "Moniliophthora perniciosa",
+      "clade": "Agaricales_Marasmiineae",
+      "mx_group": "MX_strict",
+      "host": "Theobroma cacao"
+    },
+    {
+      "gse": "GSE205689",
+      "species": "Colletotrichum camelliae",
+      "clade": "Colletotrichum",
+      "mx_group": "MX_strict",
+      "host": "Camellia sinensis"
+    },
+    {
+      "gse": "GSE103878",
+      "species": "Colletotrichum fructicola",
+      "clade": "Colletotrichum",
+      "mx_group": "MX_associated",
+      "host": "Malus / broad MX-capable"
+    },
+    {
+      "gse": "GSE34632",
+      "species": "Colletotrichum graminicola",
+      "clade": "Colletotrichum",
+      "mx_group": "Non_MX",
+      "host": "Zea mays"
+    },
+    {
+      "gse": "GSE33683",
+      "species": "Colletotrichum higginsianum",
+      "clade": "Colletotrichum",
+      "mx_group": "Non_MX",
+      "host": "Arabidopsis thaliana"
+    },
+    {
+      "gse": "GSE260751",
+      "species": "Phytophthora sojae",
+      "clade": "Oomycota",
+      "mx_group": "Non_MX",
+      "host": "Glycine max"
+    },
+    {
+      "gse": "GSE199297",
+      "species": "Phytophthora infestans",
+      "clade": "Oomycota",
+      "mx_group": "Non_MX",
+      "host": "Solanum tuberosum"
+    },
+    {
+      "gse": "GSE214902",
+      "species": "Saccharomyces cerevisiae",
+      "clade": "Caffeine_Positive_Control",
+      "mx_group": "Caffeine_Exposure",
+      "host": "Direct caffeine challenge"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+family,n_mx_pairs,n_ctrl_pairs,mx_med_aa_ratio,ctrl_med_aa_ratio,mwu_p_mx_vs_ctrl_aa_ratio,mx_med_delta_arom,ctrl_med_delta_arom,mwu_p_mx_vs_ctrl_arom,mwu_p_mx_vs_ctrl_omega_ratio,mwu_p_mx_vs_ctrl_pocket_omega
+UOX,11,9,1.251,1.097,0.6472644739213036,0.0,0.0,0.125726089054645,0.9351698737940615,0.9479582550113652
+ABCG_Snq2,12,11,0.65,0.282,0.111477087339445,0.0,0.0,0.9682265000531272,0.5109393498748492,0.7650871933583798
+CYP53A1,12,11,0.0,0.0,0.7915138065305287,0.0,0.0,0.674178533646633,1.0,0.8447374648645183

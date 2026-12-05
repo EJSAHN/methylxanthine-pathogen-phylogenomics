@@ -1,0 +1,101 @@
+{
+  "n_taxa": 260,
+  "n_markers": 15,
+  "total_aligned_aa_sites": 8895,
+  "selected_markers": [
+    "PF09384",
+    "PF01536",
+    "PF08161",
+    "PF09088",
+    "PF06732",
+    "PF01025",
+    "PF09745",
+    "PF01157",
+    "PF11698",
+    "PF06883",
+    "PF10213",
+    "PF17406",
+    "PF01503",
+    "PF05148",
+    "PF05285"
+  ],
+  "marker_alignment_stats": [
+    {
+      "pfam": "PF09384",
+      "aligned_cols": 502,
+      "anchor_up": "UP000070328"
+    },
+    {
+      "pfam": "PF01536",
+      "aligned_cols": 367,
+      "anchor_up": "UP000253153"
+    },
+    {
+      "pfam": "PF08161",
+      "aligned_cols": 1197,
+      "anchor_up": "UP000070121"
+    },
+    {
+      "pfam": "PF09088",
+      "aligned_cols": 768,
+      "anchor_up": "UP000756346"
+    },
+    {
+      "pfam": "PF06732",
+      "aligned_cols": 623,
+      "anchor_up": "UP000186583"
+    },
+    {
+      "pfam": "PF01025",
+      "aligned_cols": 220,
+      "anchor_up": "UP001391051"
+    },
+    {
+      "pfam": "PF09745",
+      "aligned_cols": 343,
+      "anchor_up": "UP000750502"
+    },
+    {
+      "pfam": "PF01157",
+      "aligned_cols": 160,
+      "anchor_up": "UP000030651"
+    },
+    {
+      "pfam": "PF11698",
+      "aligned_cols": 434,
+      "anchor_up": "UP000030651"
+    },
+    {
+      "pfam": "PF06883",
+      "aligned_cols": 1180,
+      "anchor_up": "UP001240678"
+    },
+    {
+      "pfam": "PF10213",
+      "aligned_cols": 195,
+      "anchor_up": "UP001240678"
+    },
+    {
+      "pfam": "PF17406",
+      "aligned_cols": 1059,
+      "anchor_up": "UP000750502"
+    },
+    {
+      "pfam": "PF01503",
+      "aligned_cols": 834,
+      "anchor_up": "UP000750502"
+    },
+    {
+      "pfam": "PF05148",
+      "aligned_cols": 296,
+      "anchor_up": "UP000750502"
+    },
+    {
+      "pfam": "PF05285",
+      "aligned_cols": 717,
+      "anchor_up": "UP001465668"
+    }
+  ],
+  "spearman_vs_pfam_cosine_all": 0.8945,
+  "spearman_vs_pfam_cosine_fungi": 0.883
+}

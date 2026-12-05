@@ -1,0 +1,21 @@
+gse,species,module,ref_proteins,recovered_all,recovered_all_pct,recovered_strict,recovered_strict_pct
+GSE226814,Moniliophthora roreri,CYP450,342,282,82.5,274,80.1
+GSE226814,Moniliophthora roreri,Phase1_Oxidation,427,363,85.0,352,82.4
+GSE226814,Moniliophthora roreri,Formaldehyde_GSH,33,29,87.9,29,87.9
+GSE226814,Moniliophthora roreri,Purine_Catabolism,17,14,82.4,14,82.4
+GSE226814,Moniliophthora roreri,Efflux_ABC_All,49,41,83.7,40,81.6
+GSE226814,Moniliophthora roreri,Efflux_ABCG_PDR,10,8,80.0,8,80.0
+GSE226814,Moniliophthora roreri,Efflux_MFS_MATE,188,173,92.0,167,88.8
+GSE226814,Moniliophthora roreri,Control_Sugar_MFS,60,53,88.3,53,88.3
+GSE226814,Moniliophthora roreri,Control_Housekeeping,62,53,85.5,53,85.5
+GSE226814,Moniliophthora roreri,Any_Pfam_Background,10626,9097,85.6,8881,83.6
+GSE226813,Moniliophthora perniciosa,CYP450,342,194,56.7,182,53.2
+GSE226813,Moniliophthora perniciosa,Phase1_Oxidation,427,255,59.7,242,56.7
+GSE226813,Moniliophthora perniciosa,Formaldehyde_GSH,33,23,69.7,18,54.5
+GSE226813,Moniliophthora perniciosa,Purine_Catabolism,17,14,82.4,14,82.4
+GSE226813,Moniliophthora perniciosa,Efflux_ABC_All,49,32,65.3,29,59.2
+GSE226813,Moniliophthora perniciosa,Efflux_ABCG_PDR,10,6,60.0,5,50.0
+GSE226813,Moniliophthora perniciosa,Efflux_MFS_MATE,188,137,72.9,125,66.5
+GSE226813,Moniliophthora perniciosa,Control_Sugar_MFS,60,43,71.7,41,68.3
+GSE226813,Moniliophthora perniciosa,Control_Housekeeping,62,52,83.9,51,82.3
+GSE226813,Moniliophthora perniciosa,Any_Pfam_Background,10648,7152,67.2,6663,62.6
