@@ -1,15 +1,6 @@
 """
-Stage 7b: Generate four publication vector PDF (<= 6.50 in, base label text >= 6.0 pt) and 300 DPI PNG figures.
-  - All plotted counts, effect sizes, P-values, and q-values are read directly from output CSVs.
-  - Statistical symbols (P, q, n) and Latin genus/species names are italicized consistently via mathtext.
-  - Fig 1A/1B: Tighter vertical layout; callout boxes in Panel B sit cleanly in unobstructed white space.
-  - Fig 2A/2B/2C/2D: Panel B displays true species-level component medians + union median diamond with a
-    clean header legend outside the data area; zero clipped points in Panels C and D.
-  - Fig 3A/3B/3C/3D: Panel B CYP53A1 callout placed comfortably below the omega=1 dashed line with ample space;
-    consistent ABC-G naming; padded legends.
-  - Fig 4A/4B: Official Bioconductor R edgeR TMM + limma::voom + limma::camera heatmaps.
-  - Automated pre-save assertions: (1) all non-empty base Text objects >= 6.0 pt, (2) all scatter points
-    strictly inside axes limits, (3) cross-OS DejaVu Sans PDF width <= 6.50 in.
+Generate four publication-grade vector PDF (<= 6.50 in, base label text >= 6.0 pt)
+and 300 DPI PNG figures directly from saved CSV outputs.
 """
 import os
 import sys
@@ -66,7 +57,7 @@ C_DARK = "#222222"
 
 
 def assert_figure_quality(fig, stem: str, min_font_pt: float = 6.0):
-    """Verify before saving that every visible base Text artist is >= 6.0 pt and zero scatter points are clipped."""
+    """Verify before saving that every visible base Text artist is >= 6.0 pt and no scatter points are clipped."""
     fig.canvas.draw()
     small_texts = []
     for t in fig.findobj(Text):
@@ -122,15 +113,27 @@ def save_fig(fig, stem: str, max_width_in: float = 6.50, min_font_pt: float = 6.
         with fitz.open(pdf_p) as doc_p:
             rect = doc_p[0].rect
             w_in, h_in = rect.width / 72.0, rect.height / 72.0
+            mixed_bold = []
+            for blk in doc_p[0].get_text("dict")["blocks"]:
+                if blk["type"] != 0:
+                    continue
+                for ln in blk["lines"]:
+                    spans = [(sp["text"], sp["font"]) for sp in ln["spans"] if sp["text"].strip()]
+                    if not spans:
+                        continue
+                    fonts = {sp[1] for sp in spans}
+                    if any("Bold" in f for f in fonts) and any("Bold" not in f for f in fonts):
+                        mixed_bold.append(("".join(sp[0] for sp in spans), sorted(fonts)))
         dim_note = f" ({w_in:.3f} x {h_in:.3f} in)"
         assert w_in <= max_width_in, (
-            f"Figure {stem}.pdf width {w_in:.3f} in exceeds {max_width_in:.2f} in cross-OS cap!"
+            f"Figure {stem}.pdf width {w_in:.3f} in exceeds {max_width_in:.2f} in cross-OS cap"
         )
+        assert not mixed_bold, f"Figure {stem}.pdf has mixed bold/non-bold spans: {mixed_bold[:5]}"
     except ImportError:
         if os.environ.get("AUDIT_STRICT", "0") == "1":
-            raise RuntimeError("PyMuPDF (fitz) is required for strict PDF width verification.")
+            raise RuntimeError("PyMuPDF (fitz) is required for PDF width and font-weight verification.")
         dim_note = " [WIDTH CHECK SKIPPED: PyMuPDF not installed]"
-    print(f"Saved {stem}.pdf{dim_note} & .png (base labels >= {min_font_pt:.1f} pt, 0 clipped points)", flush=True)
+    print(f"Saved {stem}.pdf{dim_note} & .png (base labels >= {min_font_pt:.1f} pt, 0 clipped, bold-harmonized)", flush=True)
 
 
 def map_guild(r):
@@ -203,11 +206,11 @@ def build_figure_1():
                      ecolor=col, elinewidth=1.15, capsize=2.2, markersize=4.4, zorder=4)
         if is_fdr and pd.notna(q_bh):
             if q_bh < 0.05:
-                ax1.text(hi + 0.025, yi + 0.21, rf"$\it{{q}}$={q_bh:.3f}*", va="center", ha="left", fontsize=6.4, fontweight="bold", color=col)
+                ax1.text(hi + 0.025, yi + 0.21, rf"$\mathbfit{{q}}$={q_bh:.3f}*", va="center", ha="left", fontsize=6.4, fontweight="bold", color=col)
             elif p_fl < 0.05:
                 ax1.text(hi + 0.025, yi + 0.21, rf"$\it{{q}}$={q_bh:.2f}", va="center", ha="left", fontsize=6.2, color=col)
         elif p_fl < 0.05:
-            ax1.text(hi + 0.025, yi + 0.21, rf"$\it{{P}}$={p_fl:.3f} (ctrl)", va="center", ha="left", fontsize=6.4, fontweight="bold", color=col)
+            ax1.text(hi + 0.025, yi + 0.21, rf"$\mathbfit{{P}}$={p_fl:.3f} (ctrl)", va="center", ha="left", fontsize=6.4, fontweight="bold", color=col)
 
         if oukey and oukey in f_ou.index:
             ro = f_ou.loc[oukey]
@@ -230,10 +233,10 @@ def build_figure_1():
     ax1.set_xlim(-0.34, 1.06)
     ax1.set_ylim(-0.60, len(feat_order) - 0.30)
     ax1.set_xlabel(r"MX vs. Non-MX $\log_2$ effect size (95% CI)", fontsize=7.4)
-    ax1.set_title(rf"A  Fungi (C1, $\it{{n}}$ = {n_fc1}): Clade-FE vs. ML Phylogenetic Control", loc="left", fontsize=8.0, pad=26)
+    ax1.set_title(rf"A  Fungi (Primary, $\mathbfit{{n}}$ = {n_fc1}): Clade-FE vs. ML Phylogenetic Control", loc="left", fontsize=8.0, pad=26)
     leg_a = [
         Line2D([0], [0], marker="o", color=C_BLUE, lw=1.1, ms=4.2, label=r"Clade-FE (*$\it{q}$ < 0.05)"),
-        Line2D([0], [0], marker="o", color=C_AMBER, lw=1.1, ms=4.2, label="Sugar_tr negative control"),
+        Line2D([0], [0], marker="o", color=C_AMBER, lw=1.1, ms=4.2, label="Sugar transporter control"),
         Line2D([0], [0], marker="^", color=C_TEAL, mfc="white", lw=1.0, ms=4.0, label="ML λ-PGLS (better AIC)"),
         Line2D([0], [0], marker="s", color=C_VERM, mfc=C_VERM, lw=1.0, ms=3.7, label=r"ML OU-PGLS (filled $\it{P}$ < 0.05)"),
     ]
@@ -241,7 +244,7 @@ def build_figure_1():
                frameon=True, framealpha=0.95, edgecolor="#DDDDDD", fontsize=6.2,
                columnspacing=0.9, handletextpad=0.4, borderpad=0.3)
 
-    # Panel B: Full 256-Proteome Kingdom Phase Space (ZERO clipped points & ZERO box-over-data overlap!)
+    # Panel B: Full 256-proteome kingdom phase space
     ax2 = fig.add_subplot(gs[1, 0])
     df_m["g_lbl"] = df_m.apply(map_guild, axis=1)
     guild_styles = [
@@ -280,16 +283,16 @@ def build_figure_1():
     p_hi = float(df_g.loc["Oomycota: Non-MX Plant Hemibiotroph (Phytophthora)", "median_CYP_vs_ABCG_log2"])
     p_lo = float(df_g.loc["Oomycota: MX Plant Hemibiotroph (Phytophthora)", "median_CYP_vs_ABCG_log2"])
 
-    # Place BOTH regime callout boxes cleanly in dedicated upper white space (y = 8.4..9.75, ZERO data overlap!)
+    # Place both regime callout boxes in dedicated upper white space (y = 8.4..9.75)
     ax2.annotate(
-        f"Fungi: CYP450-rich\n(CYP/ABC-G +{f_lo:.1f} to +{f_hi:.1f} " + r"$\log_2$)",
+        f"Fungi: CYP450-rich\n(CYP/ABC-G +{f_lo:.1f} to +{f_hi:.1f} " + r"$\mathbf{log_2}$)",
         xy=(2.75, 7.62), xytext=(-0.15, 9.62),
         fontsize=6.3, color=C_BLUE, fontweight="bold", ha="left", va="top",
         bbox=dict(boxstyle="round,pad=0.24", fc="#F0F7FC", ec=C_BLUE, lw=0.6),
         arrowprops=dict(arrowstyle="->", color=C_BLUE, lw=0.85, connectionstyle="arc3,rad=-0.10"),
     )
     ax2.annotate(
-        r"Plant $\it{Phytophthora}$: ABC-G-rich" + f"\n({p_hi:.1f} to {p_lo:.1f} " + r"$\log_2$)",
+        r"Plant $\mathbfit{Phytophthora}$: ABC-G-rich" + f"\n({p_hi:.1f} to {p_lo:.1f} " + r"$\mathbf{log_2}$)",
         xy=(5.55, 4.35), xytext=(4.32, 9.62),
         fontsize=6.3, color=C_VERM, fontweight="bold", ha="left", va="top",
         bbox=dict(boxstyle="round,pad=0.24", fc="#FFF5EE", ec=C_VERM, lw=0.6),
@@ -301,7 +304,7 @@ def build_figure_1():
     ax2.set_xlim(-0.35, 6.55)
     ax2.set_ylim(-0.40, 9.90)
     ax2.set_yticks([0, 2, 4, 6, 8])
-    ax2.set_title(rf"B  Kingdom Phase Space Across All $\it{{n}}$ = {len(df_m)} Pfam-Annotated Proteomes", loc="left", fontsize=8.0, pad=7)
+    ax2.set_title(rf"B  Kingdom Phase Space Across All $\mathbfit{{n}}$ = {len(df_m)} Pfam-Annotated Proteomes", loc="left", fontsize=8.0, pad=7)
 
     handles_b, labels_b = ax2.get_legend_handles_labels()
     ax2.legend(handles_b, labels_b, loc="upper center", bbox_to_anchor=(0.48, -0.17),
@@ -321,16 +324,16 @@ def build_figure_2():
     df_m = pd.read_csv(os.path.join(_env.DATA_CURATED, "v2_analysis_master_256.csv"))
     df_scr = pd.read_csv(os.path.join(STATS_DIR, "v2_proteome_wide_hc3_screen_fungi.csv"))
 
-    fig = plt.figure(figsize=(6.15, 6.95))
-    gs = gridspec.GridSpec(2, 2, hspace=0.48, wspace=0.42)
+    fig = plt.figure(figsize=(5.95, 6.95))
+    gs = gridspec.GridSpec(2, 2, hspace=0.48, wspace=0.40)
 
     # Panel A: Multi-cohort Kingdom x Host Interaction Forest Plot
     ax1 = fig.add_subplot(gs[0, 0])
     specs = [
-        ("C1_Clean_PlantMatched", "CYP_vs_ABCG_union_log2ratio", "C1: CYP/ABC-G", C_BLUE),
-        ("C1_Clean_PlantMatched", "CYP_vs_ABCG_FullPDR_log2ratio", "C1: CYP/PDR-like", C_BLUE),
-        ("C1_Clean_PlantMatched", "CYP_vs_PF06422_log2ratio", "C1: CYP/PF06422", C_BLUE),
-        ("C1_Clean_PlantMatched", "CYP450", "C1: CYP450", C_BLUE),
+        ("C1_Clean_PlantMatched", "CYP_vs_ABCG_union_log2ratio", "Primary: CYP/ABC-G", C_BLUE),
+        ("C1_Clean_PlantMatched", "CYP_vs_ABCG_FullPDR_log2ratio", "Primary: CYP/PDR-like", C_BLUE),
+        ("C1_Clean_PlantMatched", "CYP_vs_PF06422_log2ratio", "Primary: CYP/PF06422", C_BLUE),
+        ("C1_Clean_PlantMatched", "CYP450", "Primary: CYP450", C_BLUE),
         ("S_PlantAssociated_Only", "CYP_vs_ABCG_union_log2ratio", "Plant-only", C_VERM),
         ("C5_StrainConfirmed_MX", "CYP_vs_ABCG_union_log2ratio", "Strain-MX", C_VERM),
         ("S_BUSCO80", "CYP_vs_ABCG_union_log2ratio", "BUSCO ≥ 80%", C_VERM),
@@ -344,10 +347,11 @@ def build_figure_2():
         r = df_int[(df_int["cohort"] == coh) & (df_int["outcome"] == out)].iloc[0]
         b, lo, hi, pfl = float(r["beta"]), float(r["ci_lo"]), float(r["ci_hi"]), float(r["p_fl_hc3t"])
         n_eff = int(r["n"])
-        y_lbls.append(f"{lbl} ({n_eff})" if lbl in ("C1: CYP/ABC-G", "Plant-only", "Strain-MX", "BUSCO ≥ 80%", "Broad Oomycota") else lbl)
+        y_lbls.append(f"{lbl} ({n_eff})" if lbl in ("Primary: CYP/ABC-G", "Plant-only", "Strain-MX", "BUSCO ≥ 80%", "Broad Oomycota") else lbl)
         ax1.errorbar(b, yi, xerr=[[b - lo], [hi - b]], fmt="o", color=col, ecolor=col,
                      elinewidth=1.15, capsize=2.2, markersize=4.2)
-        p_txt = rf"$\it{{P}}$={pfl:.3f}" if pfl >= 0.001 else r"$\it{P}$<0.001"
+        p_sym = r"$\mathbfit{P}$" if pfl < 0.05 else r"$\it{P}$"
+        p_txt = f"{p_sym}={pfl:.3f}" if pfl >= 0.001 else f"{p_sym}<0.001"
         ax1.text(max(hi, 0.0) + 0.06, yi, p_txt, va="center", ha="left", fontsize=6.1,
                  fontweight="bold" if pfl < 0.05 else "normal", color=col)
     ax1.set_yticks(yp)
@@ -356,13 +360,13 @@ def build_figure_2():
     ax1.set_xlabel("Kingdom × MX β (95% HC3 CI)", fontsize=7.0)
     ax1.set_title("A  Kingdom × Host Interaction", loc="left", fontsize=7.8, pad=26)
     ax1.legend(handles=[
-        Line2D([0], [0], marker="o", color=C_BLUE, lw=1.0, ms=4.0, label="Primary C1"),
+        Line2D([0], [0], marker="o", color=C_BLUE, lw=1.0, ms=4.0, label="Primary"),
         Line2D([0], [0], marker="o", color=C_VERM, lw=1.0, ms=4.0, label="Sensitivity"),
         Line2D([0], [0], marker="o", color=C_GRAY, lw=1.0, ms=4.0, label="Control"),
     ], loc="lower left", bbox_to_anchor=(-0.02, 1.01), ncol=3, frameon=True,
        framealpha=0.95, edgecolor="#DDDDDD", fontsize=6.0, columnspacing=0.45, handletextpad=0.25, borderpad=0.22)
 
-    # Panel B: TRUE Species-Level Component Medians + Union Median Diamond — Header Legend OUTSIDE Plot!
+    # Panel B: Species-level ABC-G component medians and union median diamond
     ax2 = fig.add_subplot(gs[0, 1])
     df_m["g2"] = df_m.apply(map_guild, axis=1)
     guild_keep = [
@@ -405,7 +409,7 @@ def build_figure_2():
                framealpha=0.95, edgecolor="#DDDDDD", fontsize=6.0,
                columnspacing=0.6, handletextpad=0.30, labelspacing=0.20, borderpad=0.22)
 
-    # Panel C: Opposing Clade-Centered CYP450 Abundance (ZERO clipped points!)
+    # Panel C: Opposing clade-centered CYP450 abundance
     ax3 = fig.add_subplot(gs[1, 0])
     df_c1 = df_m[df_m["in_C1_clean_matched"] == 1].copy()
     cl_med = df_c1[df_c1["mx_any"] == 0].groupby("clade")["Y_CYP450"].median()
@@ -442,9 +446,9 @@ def build_figure_2():
     ax3.set_xlim(-0.55, 3.55)
     ax3.set_ylabel(r"Clade-centered CYP450 ($\log_2$/10k)", fontsize=7.0)
     ax3.set_ylim(-2.65, 2.30)
-    ax3.text(0.50, 2.22, f"Fungi Clade-FE:\nβ={r_fcyp['beta']:+.2f} (" + rf"$\it{{q}}$={r_fcyp['q_bh_fl_hc3t']:.3f})",
+    ax3.text(0.50, 2.22, f"Fungi Clade-FE:\nβ={r_fcyp['beta']:+.2f} (" + rf"$\mathbfit{{q}}$={r_fcyp['q_bh_fl_hc3t']:.3f})",
              ha="center", va="top", fontsize=6.0, color=C_BLUE, fontweight="bold")
-    ax3.text(2.50, 2.22, r"$\it{Phytophthora}$:" + f"\nβ={r_pcyp['beta']:+.2f} (" + rf"$\it{{P}}$={r_pcyp['p_exact_enum_hc3t']:.3f}," + "\n" + rf"$\it{{q}}$={r_pcyp['q_bh_exact_hc3t']:.2f})",
+    ax3.text(2.50, 2.22, r"$\mathbfit{Phytophthora}$:" + f"\nβ={r_pcyp['beta']:+.2f} (" + rf"$\mathbfit{{P}}$={r_pcyp['p_exact_enum_hc3t']:.3f}," + "\n" + rf"$\mathbfit{{q}}$={r_pcyp['q_bh_exact_hc3t']:.2f})",
              ha="center", va="top", fontsize=6.0, color=C_VERM, fontweight="bold")
     ax3.text(1.50, -2.55,
              "Tip-shift int.: β" + f"={r_br['beta_interaction']:+.2f}, " + r"$\it{P}_{\mathrm{FL}}$" + f"={r_br['p_fl_hc3t']:.3f}",
@@ -452,7 +456,7 @@ def build_figure_2():
              bbox=dict(boxstyle="round,pad=0.20", fc="#F5F5F5", ec="#CCCCCC", lw=0.5))
     ax3.set_title("C  Opposing CYP450 Abundance", loc="left", fontsize=7.8, pad=6)
 
-    # Panel D: HC3 Proteome Screen (ZERO clipped points!)
+    # Panel D: Proteome-wide HC3 screen
     ax4 = fig.add_subplot(gs[1, 1])
     df_scr["neglog10p"] = -np.log10(np.clip(df_scr["p_hc3"].values, 1e-12, 1.0))
     fdr05 = df_scr["q_bh_hc3"] < 0.05
@@ -472,7 +476,7 @@ def build_figure_2():
         "PF07519": ("Tannase\n(" + rf"$\it{{q}}$={tan_q:.2f})", (0.48, 0.72), "left"),
         "PF00067": ("CYP450", (-1.05, -0.80), "left"),
         "PF01554": ("MATE", (0.45, -1.05), "left"),
-        "PF00083": ("Sugar_tr", (-1.15, 1.20), "left"),
+        "PF00083": ("Sugar ctrl", (-1.15, 1.20), "left"),
     }
     for pf, (txt, (dx, dy), ha_mode) in annot_map.items():
         sub = df_scr[df_scr["pfam"] == pf]
@@ -539,7 +543,7 @@ def build_figure_3():
     ax1.text(0.02, 0.98,
              f"CYP53A1: {int(c_mx['n_pocket_lt_scaffold_aa'])}/{int(c_mx['n_disjoint_pairs'])} MX, "
              f"{int(c_ct['n_pocket_lt_scaffold_aa'])}/{int(c_ct['n_disjoint_pairs'])} Ctrl\n"
-             + r"MX vs Ctrl $\it{P}$: "
+             + r"MX vs Ctrl $\mathbfit{P}$: "
              + f"{df_cmp.loc['CYP53A1', 'mwu_p_mx_vs_ctrl_aa_ratio']:.2f} / "
              f"{df_cmp.loc['ABCG_Snq2', 'mwu_p_mx_vs_ctrl_aa_ratio']:.2f} / "
              f"{df_cmp.loc['UOX', 'mwu_p_mx_vs_ctrl_aa_ratio']:.2f}",
@@ -551,7 +555,7 @@ def build_figure_3():
     ], loc="center left", bbox_to_anchor=(0.01, 0.67), frameon=True, framealpha=0.94, edgecolor="#DDDDDD", fontsize=6.0)
     ax1.set_title(f"A  3D Mask Conservation ({len(df_p)} Pairs)", loc="left", fontsize=7.8, pad=6)
 
-    # Panel B: Codon Nei-Gojobori dN/dS (CYP53A1 callout lowered cleanly below the omega=1 dashed line!)
+    # Panel B: Codon Nei-Gojobori dN/dS
     ax2 = fig.add_subplot(gs[0, 1])
     ax2.axhline(1.0, color="#CC3333", lw=0.8, ls=":")
     u_df = df_p[df_p["cds_unsaturated_valid"] == 1].copy()
@@ -575,16 +579,16 @@ def build_figure_3():
     ax2.set_ylabel(r"Codon $\it{dN}/\it{dS}$ (ω, Nei–Gojobori)", fontsize=7.2)
     ax2.set_ylim(-0.05, 1.12)
     ax2.text(0.03, 0.78,
-             f"CYP53A1: {cyp_u_lt}/{cyp_u_tot} pairs\n" + r"$\omega_{\mathrm{mask}} < \omega_{\mathrm{scaf}}$"
+             f"CYP53A1: {cyp_u_lt}/{cyp_u_tot} pairs\n" + r"ω${}_{\mathbf{mask}}$ < ω${}_{\mathbf{scaf}}$"
              + f" (med. {c_mx['median_pocket_omega']:.3f})\n"
-             + rf"MX $\it{{P}}$={c_mx['wilcoxon_p_omega_pocket_vs_scaffold']:.3f}, Ctrl $\it{{P}}$={c_ct['wilcoxon_p_omega_pocket_vs_scaffold']:.3f}",
+             + rf"MX $\mathbfit{{P}}$={c_mx['wilcoxon_p_omega_pocket_vs_scaffold']:.3f}, Ctrl $\mathbfit{{P}}$={c_ct['wilcoxon_p_omega_pocket_vs_scaffold']:.3f}",
              transform=ax2.transAxes, ha="left", va="top", fontsize=6.0, color=C_BLUE, fontweight="bold",
              bbox=dict(boxstyle="round,pad=0.22", fc="#F5F9FD", ec="#CCCCCC", lw=0.45))
     ax2.legend(handles=[
         Line2D([0], [0], marker="o", color="none", mfc="white", mec=C_BLUE, ms=4.5, label="Scaffold ω"),
         Line2D([0], [0], marker="o", color="none", mfc=C_BLUE, mec="#111111", ms=4.5, label="3D Mask ω"),
     ], loc="upper right", frameon=True, framealpha=0.94, edgecolor="#DDDDDD", fontsize=6.0, handletextpad=0.3)
-    ax2.set_title(rf"B  Codon $\it{{dN}}/\it{{dS}}$ ({len(u_df)} Unsaturated CDS)", loc="left", fontsize=7.8, pad=6)
+    ax2.set_title(rf"B  Codon $\mathbfit{{dN}}$/$\mathbfit{{dS}}$ ({len(u_df)} Unsaturated CDS)", loc="left", fontsize=7.8, pad=6)
 
     # Panel C: Pocket Aromaticity Shift
     ax3 = fig.add_subplot(gs[1, 0])
@@ -604,7 +608,7 @@ def build_figure_3():
     ax3.set_xlim(-0.55, 2.55)
     ax3.set_ylabel("Δ mask aromaticity (%, A − B)", fontsize=7.2)
     ax3.set_ylim(-6.0, 7.2)
-    ax3.text(0.50, 0.96, f"Median Δ = 0.0% ({n_nz_arom}/{len(df_p)} non-zero)\n" + rf"MX vs. Ctrl MWU $\it{{P}}$ = {p_ar_min:.2f}–{p_ar_max:.2f}",
+    ax3.text(0.50, 0.96, f"Median Δ = 0.0% ({n_nz_arom}/{len(df_p)} non-zero)\n" + rf"MX vs. Ctrl Mann–Whitney $\it{{P}}$ = {p_ar_min:.2f}–{p_ar_max:.2f}",
              transform=ax3.transAxes, ha="center", va="top", fontsize=6.0, color=C_DARK,
              bbox=dict(boxstyle="round,pad=0.22", fc="#F6F6F6", ec="#CCCCCC", lw=0.5))
     ax3.set_title("C  Mask Aromaticity Shift", loc="left", fontsize=7.8, pad=6)
@@ -683,8 +687,8 @@ def build_figure_4():
     gs = gridspec.GridSpec(2, 1, hspace=0.42)
 
     for panel_idx, (mat, title, cbar_lbl, show_sig) in enumerate([
-        (mat_raw, r"A  Mean $\log_2$FC (edgeR TMM-voom / Pre-Normalized)", r"Mean $\log_2$ fold change", False),
-        (mat_dbg, r"B  $\Delta \log_2$FC vs. Background (R limma::camera)", r"$\Delta \log_2$FC vs. background", True),
+        (mat_raw, r"A  Mean $\mathbf{log_2}$FC (edgeR TMM-voom / Pre-Normalized)", r"Mean $\log_2$ fold change", False),
+        (mat_dbg, r"B  Δ$\mathbf{log_2}$FC vs. Background (R limma::camera)", r"$\Delta \log_2$FC vs. background", True),
     ]):
         ax = fig.add_subplot(gs[panel_idx, 0])
         im = ax.imshow(mat, cmap="RdBu_r", vmin=-1.8, vmax=1.8, aspect="auto")

@@ -1,23 +1,23 @@
 """
-Stage 3 (v2 Re-Engineering): Independent Multi-Locus Single-Copy Molecular Phylogeny (n = 260).
+Independent multi-locus single-copy housekeeping molecular phylogeny (n = 260).
 
 Infers an independent 15-marker housekeeping phylogeny:
 - Replaces v1 whole-proteome Pfam-profile similarity covariance with a TRUE independent
-  molecular sequence phylogeny constructed from 15 strictly universal single-copy core
+  molecular sequence phylogeny constructed from 15 universal single-copy core
   housekeeping proteins (0% overlap with the 38 detoxification/efflux/control Pfams).
 - Steps:
   1. Verifies top universal single-copy Pfam candidates from proteome_all_pfam_matrix.parquet
      (count == 1 in >=95% of Fungi and >=90% of Oomycota, max copy <= 2, zero panel overlap).
   2. Fetches official Pfam names/descriptions from InterPro API and downloads single-copy
      protein sequences across all 260 proteomes via UniProtKB /uniprotkb/stream (cached).
-  3. Deduplicates co-occurring Pfams on the same protein, selecting 15 strictly distinct
+  3. Deduplicates co-occurring Pfams on the same protein, selecting 15 distinct
      single-copy conserved ortholog families spanning >=95% of all 260 proteomes.
   4. Constructs a two-pass conserved-core multi-locus protein alignment (C-compiled
      Bio.Align.PairwiseAligner with BLOSUM62, anchored on Fungi+Oomycota medoid consensus,
      trimming gap-rich columns >25% gaps) -> concatenated molecular supermatrix (FASTA).
   5. Computes gamma-corrected Poisson/JTT-like evolutionary distances (alpha = 1.0, robust
      across deep Fungi-Stramenopila divergence) + Kimura distances for within-clade trees.
-  6. Reconstructs the full 260-taxon Neighbor-Joining molecular phylogram rooted strictly at
+  6. Reconstructs the full 260-taxon Neighbor-Joining molecular phylogram rooted at
      the biological Eukaryotic Fungi-Stramenopila (Opisthokonta vs. SAR) split, plus
      ultrametricized VCV matrix (for Pagel's lambda PGLS) and clade-local molecular trees.
   7. Runs explicit taxonomic monophyly verification checks (Kingdoms, Phyla, Orders/Genera)
@@ -324,7 +324,7 @@ def check_monophyly(tree, target_names: set) -> dict:
 def main():
     with open(PROTOCOL_PATH, "r", encoding="utf-8") as f:
         panel_pfs = set(json.load(f)["pfam_panel"].keys())
-    assert panel_pfs.isdisjoint(CANDIDATE_MARKERS), "Marker overlap with 38-Pfam panel!"
+    assert panel_pfs.isdisjoint(CANDIDATE_MARKERS), "Marker overlap with 38-Pfam panel"
 
     led = pd.read_csv(LEDGER_PATH)
     up_ids = led["up_id"].tolist()
@@ -382,7 +382,7 @@ def main():
                     if pf2 != pf:
                         cooccur_counts[pf][pf2] = cooccur_counts[pf].get(pf2, 0) + 1
 
-    # Select 15 strictly distinct, well-conserved single-copy markers
+    # Select 15 distinct, well-conserved single-copy markers
     selected_markers = []
     marker_audit = []
     used_pfams = set()
@@ -411,7 +411,7 @@ def main():
 
     df_maud = pd.DataFrame(marker_audit)
     df_maud.to_csv(os.path.join(OUT_DIR, "v2_phylo_marker_panel.csv"), index=False)
-    print(f"\nSelected {len(selected_markers)} strictly non-overlapping single-copy markers:")
+    print(f"\nSelected {len(selected_markers)} non-overlapping single-copy markers:")
     print(df_maud[df_maud["selected"] == 1][["pfam", "short_name", "description", "pct_present", "median_length_aa"]].to_string(index=False))
 
     # Step 4: Build two-pass conserved-core alignment for each selected marker
@@ -434,7 +434,7 @@ def main():
 
     supermatrix = {u: "".join(concat_seqs[u]) for u in up_ids}
     total_cols = len(supermatrix[up_ids[0]])
-    print(f"\nConcatenated independent molecular supermatrix: {len(up_ids)} taxa x {total_cols} conserved AA sites!")
+    print(f"\nConcatenated independent molecular supermatrix: {len(up_ids)} taxa x {total_cols} conserved AA sites.")
 
     # Save supermatrix FASTA (compact ~1.2 MB)
     fasta_path = os.path.join(OUT_DIR, "v2_single_copy_supermatrix_260.faa")

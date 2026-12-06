@@ -15,7 +15,7 @@ if sys.platform == "win32":
             os.add_dll_directory(lib_bin)
         os.environ["PATH"] = lib_bin + os.pathsep + os.environ.get("PATH", "")
 
-# Portable project directory constants (supports clean-room replay from any directory)
+# Portable project directory constants for cross-platform offline replay
 CODE_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(CODE_DIR)
 DATA_RAW = os.path.join(BASE_DIR, "data_raw")
@@ -23,13 +23,8 @@ DATA_CURATED = os.path.join(BASE_DIR, "data_curated")
 PROTOCOL_DIR = os.path.join(BASE_DIR, "protocol")
 RESULTS_DIR = os.path.join(BASE_DIR, "results")
 FIGURES_DIR = os.path.join(BASE_DIR, "figures")
-MANUSCRIPT_DIR = os.path.join(BASE_DIR, "manuscript")
 TESTS_DIR = os.path.join(BASE_DIR, "tests")
 
-# Single-source-of-truth output manifest shared by scripts 17, 18, 19, and 20
-MANUSCRIPT_STEM = "Manuscript_Main"
-COVER_LETTER_STEM = "Cover_Letter"
-SUPP_XLSX_NAME = "Supplementary_Data_S1.xlsx"
 FIGURE_STEMS = (
     "Figure_1_Repertoire_and_Phylogenetic_Scale",
     "Figure_2_CrossKingdom_Interaction_Trophic_and_Screen",

@@ -1,11 +1,11 @@
 """
-Stage 1 (v2 Re-Engineering): Build Verified Host, Strain, and Lifestyle Ledger (n = 260)
-and Write Transparent Protocol Amendment Log (v2).
+Build verified host, sequenced-strain, and trophic lifestyle table across 260 proteomes
+using NCBI Assembly and BioSample metadata.
 
 Builds verified host-range and sequenced-strain provenance records:
 1. Queries NCBI Assembly/BioSample API for exact strain & isolation-host metadata of all 16 MX
    proteomes (+ 2 nicotine controls) so species-level vs. strain-level MX confirmation is
-   100% evidence-backed rather than assumed.
+   evidence-backed from public Assembly and BioSample records.
 2. Separates all 39 Oomycota proteomes cleanly into:
    - Plant_Phytophthora (3 MX + 13 Non-MX + 1 Ctrl_Nicotine = 17)
    - Plant_Pythiales_Aphanomyces (2 Non-MX plant pathogens: G. ultimum, A. euteiches)
@@ -18,7 +18,7 @@ Builds verified host-range and sequenced-strain provenance records:
    Thanatephorus cucumeris 7/3/14 AG-1 IB) and Fusarium/Gibberella, and fixes Lentinula aff. detonsa.
 5. Defines 4 explicit nested analysis cohorts (C1_Plant_Pathogen_Matched, C2_Fungi_vs_Phytophthora,
    C3_Strict_Confirmed_MX, C4_Full_Broad_v1_Continuity) so every statistical test is transparent.
-6. Leaves protocol/protocol_v1.json 100% UNMODIFIED and writes protocol/PROTOCOL_AMENDMENT_LOG_v2.md.
+6. Leaves protocol/protocol_v1.json unmodified and records a methodological summary.
 """
 import os
 import sys
@@ -104,7 +104,7 @@ def fetch_ncbi_assembly_biosample(gca_accession: str) -> dict:
     return info
 
 
-# Curated biological classifications for all 260 proteomes (zero default "Non-MX plant" catch-all!)
+# Curated biological classifications across all 260 proteomes (explicit per-taxon assignment)
 OOMYCOTA_AQUATIC_ANIMAL_MYCO = {
     "Achlya hypogyna": ("Aquatic_Saprotroph", "Aquatic_Organic", "Saprolegniales aquatic saprotroph"),
     "Aphanomyces astaci": ("Animal_Pathogen", "Crustacea_Crayfish", "Crayfish plague pathogen (Saprolegniales)"),
@@ -345,7 +345,7 @@ def main():
             strain_mx_status = "Biotroph_Benchmark"
 
         else:
-            # Non_MX sister — classify honestly by actual biology!
+            # Non-MX comparator classified by documented host/substrate biology
             if kingdom == "Stramenopila":
                 if accepted_sp in OOMYCOTA_AQUATIC_ANIMAL_MYCO:
                     guild, hgrp, note = OOMYCOTA_AQUATIC_ANIMAL_MYCO[accepted_sp]
@@ -599,7 +599,7 @@ To preserve transparency, `protocol_v1.json` is left unchanged. Key methodologic
 2. **Protein-Union Deduplication:** Deduplicated per-protein Pfam annotations across all 38 panel domains (`code/12_protein_union_and_subfamily_counts.py`), separating canonical full-length ABC-G/PDR (`PF00005` + [`PF06422`|`PF01061`], >=900 aa) from half-size ABC-G (450–899 aa).
 3. **Independent Molecular Phylogeny:** Constructed multi-locus molecular phylogenies from universal single-copy housekeeping markers with zero overlap with candidate detoxification/efflux families (`code/13_build_independent_molecular_phylogeny.py` and `code/13d_v21_msa_ml_phylogeny_and_sensitivity.py`).
 4. **Calibrated Comparative Inference:** Benchmarked Type I error via heteroskedastic null simulation (`code/14_calibrated_comparative_stats.py`), applying Freedman–Lane residual permutation with HC3 pivots, BH-FDR `q`, 95% CIs, exact 560-combination *Phytophthora* enumeration, and HC3 proteome-wide screening.
-5. **Ortholog Structure & Codon Selection:** Verified template identities (`Q00511`, `P32568`, `P17549`), built strictly disjoint 1:1 RBH ortholog sister pairs alongside distance-matched Non-MX control pairs, and computed codon-level dN/dS (`code/15_orthologs_structure_and_selection.py`).
+5. **Ortholog Structure & Codon Selection:** Verified template identities (`Q00511`, `P32568`, `P17549`), built disjoint 1:1 RBH ortholog sister pairs alongside distance-matched Non-MX control pairs, and computed codon-level dN/dS (`code/15_orthologs_structure_and_selection.py`).
 6. **Replicate-Level GEO Transcriptomics:** Classified `GSE103878` as a Non-MX apple control, mapped *M. perniciosa* to its own proteome, normalized CPM across all expressed genes prior to Pfam filtering, and ran Bioconductor R `edgeR`/`limma::camera` (`code/16_reengineered_geo_transcriptomics.py` and `code/16c_r_limma_camera_benchmark.R`).
 """
     with open(OUT_AMENDMENT, "w", encoding="utf-8") as f:

@@ -1,10 +1,10 @@
 """
-QC Gate A8: Exclude 4 newly released UniProt Reference Proteomes that have ZERO InterPro/Pfam
+Pfam annotation quality control: exclude 4 newly released UniProt Reference Proteomes with no InterPro/Pfam
 annotations across the entire proteome (UP001814518 Hypoxylon texense, UP001815155 Colletotrichum
 jinshuiense, UP001846427 Fusarium commune, UP001791022 Fusarium phalaenopsidis; 0/8,215 Pfams,
 0 housekeeping domains, 0/15 phylogenetic markers).
-Re-roots the 256-taxon independent 15-marker molecular phylogeny strictly on the eukaryotic
-Fungi (217) vs. Stramenopila/Oomycota (39) bipartition and verifies 100% taxonomic monophyly!
+Re-roots the 256-taxon independent 15-marker molecular phylogeny on the eukaryotic
+Fungi (217) vs. Stramenopila/Oomycota (39) bipartition and checks taxonomic monophyly.
 """
 import os
 import sys
@@ -37,7 +37,7 @@ def main():
         led.loc[led["pfam_annotated_qc_pass"] == 0, col] = 0
     led.loc[led["pfam_annotated_qc_pass"] == 0, "mx_evidence_class"] = "QC_Excluded_Unannotated_UniProt"
     led.loc[led["pfam_annotated_qc_pass"] == 0, "reviewer_note"] = (
-        "QC Gate A8 excluded: newly released UniProt Reference Proteome with 0 InterPro/Pfam annotations across entire proteome (0 housekeeping, 0 panel proteins, 0 phylo markers)."
+        "Excluded by Pfam annotation QC: newly released UniProt Reference Proteome with 0 InterPro/Pfam annotations across entire proteome (0 housekeeping, 0 panel proteins, 0 phylo markers)."
     )
     led.to_csv(LEDGER_PATH, index=False)
 
@@ -55,7 +55,7 @@ def main():
             with open(AMEND_PATH, "w", encoding="utf-8") as f:
                 f.write(txt.rstrip() + "\n" + qc_line)
 
-    # Rebuild 256-taxon NJ tree directly from precomputed gamma distance matrix and root strictly on Fungi vs Oomycota!
+    # Rebuild 256-taxon NJ tree from precomputed gamma distance matrix and root on Fungi vs Oomycota
     led256 = led[led["pfam_annotated_qc_pass"] == 1].copy().reset_index(drop=True)
     up256 = led256["up_id"].tolist()
     dist_df = pd.read_parquet(os.path.join(PHYLO_DIR, "v2_molecular_gamma_dist_260.parquet")).loc[up256, up256]
@@ -76,10 +76,10 @@ def main():
         if tips == fungi_set or tips == oom_set:
             target_cl = cl
             break
-    assert target_cl is not None, "Could not locate exact Fungi vs. Stramenopila bipartition!"
+    assert target_cl is not None, "Could not locate Fungi vs. Stramenopila bipartition"
     tree.root_with_outgroup(target_cl)
     # If Biopython created a trifurcating root with target_cl + two subtrees of the complement,
-    # explicitly wrap the complement children into one sister clade so the root is strictly bifurcating!
+    # wrap complement children into one sister clade so the root is bifurcating
     if len(tree.root.clades) > 2:
         from Bio.Phylo.BaseTree import Clade
         c_out = [c for c in tree.root.clades if {t.name for t in c.get_terminals()} in (fungi_set, oom_set)][0]
@@ -130,7 +130,7 @@ def main():
     pd.DataFrame(pat, index=up256, columns=up256).to_parquet(os.path.join(PHYLO_DIR, "v2_molecular_patristic_256.parquet"))
     pd.DataFrame(vcv_corr, index=up256, columns=up256).to_parquet(os.path.join(PHYLO_DIR, "v2_molecular_vcv_corr_256.parquet"))
 
-    # Verify monophyly across ALL ranks!
+    # Check monophyly across focal taxonomic clades
     print("\n================ CLEAN 256-TAXON MOLECULAR PHYLOGENY MONOPHYLY CHECK ================")
     mono_rows = []
     checks = []

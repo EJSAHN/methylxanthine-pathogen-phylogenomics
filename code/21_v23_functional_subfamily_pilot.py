@@ -1,9 +1,9 @@
 """
-Stage 8: Targeted Functional Subfamily Evaluation (Accessibility, Paralog Architecture, and Gene-Level Expression).
-Exploratory Bounded Functional Subfamily Pilot (Accessibility Check +
+Exploratory functional subfamily analysis (data accessibility, paralog architecture, and gene-level expression).
+Exploratory functional subfamily evaluation (data accessibility,
 All-Paralog Architecture & Gene-Level Expression Diagnostic + Decision Gate).
 
-Evaluation scope and decision criteria (defined prior to pilot computation):
+Evaluation scope and pre-specified criteria:
   - Data accessibility check: Verify and log data availability for UOX (PF01014 / CcUOX),
     ABC-G/PDR (PF06422/PF01061; Snq2/Pdr), CYP53A1 (P17549 — bounded as a conserved
     benzoate-hydroxylase reference, not assumed to be a caffeine enzyme), and
@@ -118,7 +118,7 @@ def build_stage0_ledger(df_m: pd.DataFrame, df_pf: pd.DataFrame) -> pd.DataFrame
             "direct_alkaloid_rnaseq_available": "Not targeted as caffeine enzyme",
             "in_planta_rnaseq_available": "Part of broad CYP450 module (PF00067)",
             "stage0_status": "BENCHMARK_CONTROL_ONLY",
-            "pilot_action": "Retain strictly as structural conservation benchmark control; do not treat as caffeine-specific driver",
+            "pilot_action": "Retain as structural conservation benchmark control; do not treat as caffeine-specific driver",
         },
         {
             "candidate_id": "WANG2025_DTAB_CAFFEINE_RNASEQ",
@@ -254,7 +254,7 @@ def build_stage1a_clade_architecture(df_m: pd.DataFrame, df_pf: pd.DataFrame) ->
 
 
 def load_gene_pfam_maps_for_pilot() -> dict:
-    """Load exact per-gene Pfam sets for the 5 GEO series (100% offline from curated/raw caches)."""
+    """Load per-gene Pfam sets for the 5 GEO series offline from curated/raw inputs."""
     maps = {}
 
     # 1. GSE214902 (S. cerevisiae)
@@ -503,11 +503,11 @@ def main():
     df_m = pd.read_csv(os.path.join(_env.DATA_CURATED, "v2_analysis_master_256.csv"))
     df_pf = pd.read_parquet(os.path.join(_env.DATA_CURATED, "v2_protein_pfam_ledger.parquet"))
 
-    print("=== Stage 0: Candidate Accessibility Audit ===", flush=True)
+    print("=== Candidate Data Accessibility Summary ===", flush=True)
     df_s0 = build_stage0_ledger(df_m, df_pf)
     print(df_s0[["candidate_id", "offline_paralog_count_256", "stage0_status"]].to_string(index=False), flush=True)
 
-    print("\n=== Stage 1A: All-Paralog Architecture Across 3 Representative Clades ===", flush=True)
+    print("\n=== All-Paralog Architecture Across 3 Representative Clades ===", flush=True)
     _, df_s1a = build_stage1a_clade_architecture(df_m, df_pf)
     print(
         df_s1a[
@@ -525,7 +525,7 @@ def main():
         flush=True,
     )
 
-    print("\n=== Stage 1B: Individual Paralog Expression Heterogeneity ===", flush=True)
+    print("\n=== Individual Paralog Expression Heterogeneity ===", flush=True)
     df_genes, df_het = build_stage1b_gene_expression()
     print(
         df_het[

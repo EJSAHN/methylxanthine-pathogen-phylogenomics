@@ -1,5 +1,5 @@
 """
-Stage 3d: Partitioned MAFFT + IQ-TREE 2 ML phylogeny and sensitivity suite.
+Partitioned MAFFT + IQ-TREE 2 maximum-likelihood phylogeny and sensitivity suite.
   1. Verifies protein-accession-level independence across all 3,809 selected marker proteins
      vs. all 294,140 panel proteins in v2_protein_pfam_ledger.parquet (0 inter-marker overlap,
      0 detoxification/efflux overlap, 3 rare PF00069 kinase-fusion overlaps [0.08%] logged
@@ -112,7 +112,7 @@ def run_mafft(mafft_exe: str, in_faa: str, out_faa: str):
 
 
 def root_on_outgroup(tree, outgroup_ids: list):
-    """Guarantee a strictly bifurcating root splitting the exact Fungi-Stramenopila stem edge [217, 39]."""
+    """Root tree at a bifurcating node splitting the Fungi-Stramenopila stem edge [217, 39]."""
     from Bio.Phylo.BaseTree import Clade
     out_set = set(outgroup_ids)
     present_out = [t for t in tree.get_terminals() if t.name in out_set]
@@ -156,7 +156,7 @@ def compute_patristic_and_vcv(tree, up_ids: list) -> tuple:
     """
     Compute exact patristic distance matrix, RAW Brownian branch-length covariance V_ij,
     and correlation-standardized kernel C_ij = V_ij / sqrt(V_ii * V_jj).
-    NOTE: C_ij is a correlation-standardized covariance matrix, NOT an ultrametric tree!
+    Note: C_ij is a correlation-standardized covariance matrix rather than an ultrametric tree.
     """
     n = len(up_ids)
     depths = tree.depths()
@@ -191,7 +191,7 @@ def compute_patristic_and_vcv(tree, up_ids: list) -> tuple:
         vcv_corr = vcv_corr + (1e-4 - min(0.0, float(eigvals.min()))) * np.eye(n)
         d2 = np.sqrt(np.diag(vcv_corr))
         vcv_corr = vcv_corr / np.outer(d2, d2)
-    # Also ensure vcv_raw is strictly PD with minimal ridge if needed
+    # Ensure vcv_raw is positive-definite with minimal ridge if needed
     eig_r = np.linalg.eigvalsh(vcv_raw)
     if eig_r.min() <= 1e-8:
         vcv_raw = vcv_raw + (1e-6 - min(0.0, float(eig_r.min()))) * np.eye(n)
@@ -271,7 +271,7 @@ def build_50_nonparametric_boot_ml_trees(
         boot_bionj_paths.append(bionj_nwk)
         r_dist_cmds.append((d_csv.replace("\\", "/"), bionj_nwk.replace("\\", "/")))
 
-    # Build all 50 BioNJ topologies in a single fast R call (<2 seconds!)
+    # Build 50 resampled BioNJ topologies in a single R call
     r_script_p = os.path.join(boot_work_dir, "make_50_bionj.R")
     with open(r_script_p, "w", encoding="utf-8", newline="\n") as f:
         f.write("suppressPackageStartupMessages(library(ape))\n")
@@ -283,7 +283,7 @@ def build_50_nonparametric_boot_ml_trees(
             )
     subprocess.run([RSCRIPT_EXE, r_script_p], check=True, capture_output=True, text=True)
 
-    # Optimize genuine LG Maximum-Likelihood branch lengths via IQ-TREE 2.4.0 across 6 parallel workers!
+    # Optimize LG maximum-likelihood branch lengths via IQ-TREE 2.4.0 across parallel workers
     print(f"  Optimizing LG ML branch lengths on {n_boot} nonparametric bootstrap trees (IQ-TREE 2.4.0, 6 workers)...", flush=True)
 
     def opt_one(b: int) -> str:
@@ -310,7 +310,7 @@ def build_50_nonparametric_boot_ml_trees(
         tree_files = list(ex.map(opt_one, range(n_boot)))
 
     rooted = [root_on_outgroup(Phylo.read(tf, "newick"), oom_ids) for tf in tree_files]
-    # Clean large temp boot FASTAs after optimizing to save disk space (<250 MB budget!)
+    # Remove temporary resampled FASTA files after branch-length optimization
     for fp in boot_fa_paths:
         if os.path.exists(fp):
             os.remove(fp)
@@ -411,7 +411,7 @@ def main():
     assert len(selected_markers) == 15
 
     # =========================================================================
-    # 1. PARSE RAW MARKERS, AUDIT MULTI-COPY CASES, & CHECK ACCESSION OVERLAP
+    # 1. Parse marker sequences, record multi-copy cases, and check accession overlap
     # =========================================================================
     print("\n[1/6] Auditing 15 markers across 256 proteomes (multi-copy & accession independence)...", flush=True)
     marker_hits = {pf: {} for pf in selected_markers}
@@ -425,7 +425,7 @@ def main():
             for pf in pfs:
                 marker_hits[pf].setdefault(u, []).append((acc, len(seq), seq))
 
-    # Load 294,140 panel proteins to verify TRUE accession-level 0% overlap!
+    # Load 294,140 panel proteins to check accession-level overlap
     df_pan = pd.read_parquet(PANEL_LEDGER, columns=["up_id", "accession"])
     panel_acc_set = set(df_pan["accession"].astype(str))
     del df_pan
@@ -516,7 +516,7 @@ def main():
     concat_masked = {u: [] for u in up_ids}
     part_specs = []
     cur_pos = 1
-    # Also mask the 3 rare panel-overlapping (PF00069 fusion) marker cells in strict_masked -> literally 0.000% accession overlap!
+    # Mask the 3 rare PF00069 fusion marker cells in the single-copy-masked alignment
     ov_set = set(panel_overlap_sel)
     ov_cells = {(r["pfam"], r["up_id"]) for r in acc_ledger_rows if r["selected_accession"] in ov_set}
     mc_set = {(r["pfam"], r["up_id"]) for r in multicopy_rows} | ov_cells
@@ -570,7 +570,7 @@ def main():
         for pf, s, e, _, _ in part_specs:
             f.write(f"    charset {pf} = {s}-{e};\n")
         f.write("end;\n")
-    print(f"  MAFFT supermatrix: 256 taxa x {total_cols} trimmed AA sites across 15 partitions!", flush=True)
+    print(f"  MAFFT supermatrix: 256 taxa x {total_cols} trimmed AA sites across 15 partitions.", flush=True)
 
     # =========================================================================
     # 3. PARTITIONED ML (LG+G4 + SH-aLRT + aBayes) + 50 NONPARAMETRIC BOOT ML TREES
@@ -597,7 +597,7 @@ def main():
         res = subprocess.run(cmd_ml, capture_output=True, text=True, check=False)
         if res.returncode != 0:
             raise RuntimeError(f"IQ-TREE partitioned ML failed:\n{res.stderr[-1500:]}\n{res.stdout[-1500:]}")
-    print(f"  Partitioned ML + SH-aLRT/aBayes ready ({time.time()-t0:.1f}s)!", flush=True)
+    print(f"  Partitioned ML + SH-aLRT/aBayes complete ({time.time()-t0:.1f}s).", flush=True)
 
     boot50_p = os.path.join(PHYLO_DIR, "v21_ml_boot_50_trees_rooted.nwk")
     if os.path.exists(boot50_p):
@@ -609,10 +609,10 @@ def main():
             iqtree_exe, up_ids, oom_ids, part_specs, concat_full, boot_work, n_boot=50, seed=2026
         )
         Phylo.write(rooted_boots, boot50_p, "newick")
-    print(f"  50-tree partition-stratified nonparametric ML-branch bootstrap ensemble ready ({time.time()-t0:.1f}s)!", flush=True)
+    print(f"  50-tree partition-stratified sensitivity ensemble complete ({time.time()-t0:.1f}s).", flush=True)
 
-    # Strictly multi-copy & fusion-masked ML tree (initialized from independent NJ tree to avoid RapidNJ pathology!)
-    print("\n[4/6] Running strictly multi-copy-masked ML tree + 15 locus trees for gCF/sCF...", flush=True)
+    # Multi-copy and fusion-masked ML tree initialized from independent NJ starting tree
+    print("\n[4/6] Running multi-copy-masked ML tree + 15 locus trees for gCF/sCF...", flush=True)
     mask_pref = os.path.join(IQTREE_WORK, "v21_ml_256_masked")
     mask_treefile = mask_pref + ".treefile"
     nj_start = os.path.join(PHYLO_DIR, "v2_molecular_tree_256.nwk")
@@ -668,7 +668,7 @@ def main():
         res = subprocess.run(cmd_cf, capture_output=True, text=True, check=False)
         if res.returncode != 0:
             raise RuntimeError(f"IQ-TREE gCF/sCF failed:\n{res.stderr[-1500:]}")
-    print(f"  Masked ML + 15 locus trees + gCF/sCF done ({time.time()-t0:.1f}s)!", flush=True)
+    print(f"  Masked ML + 15 locus trees + gCF/sCF complete ({time.time()-t0:.1f}s).", flush=True)
 
     # =========================================================================
     # 5. ROOT ML TREES (HIGH-PRECISION %.10f NEWICK), EXPORT VCV/PATRISTIC/CHRONOGRAM
@@ -699,7 +699,7 @@ def main():
     pd.DataFrame(pat_mk, index=up_ids, columns=up_ids).to_parquet(os.path.join(PHYLO_DIR, "v21_ml_masked_patristic_256.parquet"))
     pd.DataFrame(vcv_corr_mk, index=up_ids, columns=up_ids).to_parquet(os.path.join(PHYLO_DIR, "v21_ml_masked_vcv_corr_256.parquet"))
 
-    # Build genuine penalized-likelihood ultrametric chronogram via R ape::chronos + compute RF distances!
+    # Build penalized-likelihood ultrametric chronogram via R ape::chronos and compute RF distances
     chronos_nwk = os.path.join(PHYLO_DIR, "v21_ml_chronos_256.nwk")
     rf_json_p = os.path.join(PHYLO_DIR, "v21_tree_topology_comparison.json")
     nj_nwk = os.path.join(PHYLO_DIR, "v2_molecular_tree_256.nwk")
@@ -806,7 +806,7 @@ cat(sprintf('{{"rf_norm_ml_vs_masked": %.5f, "rf_raw_ml_vs_masked": %d, "rf_norm
     with open(rf_json_p, "w", encoding="utf-8") as f:
         json.dump(rf_stats, f, indent=2)
     print("\nTopology & Support Summary:", json.dumps({k: v for k, v in rf_stats.items() if k != "partition_sites"}, indent=2))
-    print(f"\nStage 3d ML phylogeny & sensitivity artifacts complete in {time.time()-t0:.1f}s!", flush=True)
+    print(f"\nML phylogeny and sensitivity outputs complete in {time.time()-t0:.1f}s.", flush=True)
 
 
 if __name__ == "__main__":

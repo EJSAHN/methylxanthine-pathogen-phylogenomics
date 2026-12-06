@@ -1,9 +1,9 @@
 """
-Stage 6: Replicate-aware GEO transcriptomics, mapping provenance, and Bioconductor limma::camera.
+Replicate-level GEO transcriptomics, mapping provenance, and Bioconductor limma::camera.
 Replicate-Aware Transcriptomics with:
   1. Honest quantitative QC of GSE103878 (Colletotrichum fructicola SQ06 on Gala apple,
-     Malus domestica — Non-MX host!) using its REAL 12-library raw count matrix
-     (IL1-3, APP1-3, CON1-3, CIH1-3; never falsely called "summary-only / no replicates"!).
+     Malus domestica, non-MX host) using its 12-library raw count matrix
+     (12 replicate libraries across four developmental stages).
   2. Full per-gene CDS->UniProt accession mapping provenance (best/2nd-best k-mer votes,
      exact pairwise AA identity, aligned query coverage, Pfam-tie ambiguity flag) +
      differential module mapping-rate audit + strict unambiguous-only mapping sensitivity.
@@ -178,7 +178,7 @@ def map_cds_with_full_provenance(
     """
     Map pathogen CDS translations against self UniProtKB proteome with FULL per-gene
     accession provenance (exact AA identity, aligned query coverage, 2nd-best votes,
-    ambiguity flag) + differential module mapping-rate audit!
+    ambiguity flag) and differential module mapping-rate summary.
     """
     audit_json = ledger_csv_gz.replace(".csv.gz", "_audit.json")
     if os.path.exists(ledger_csv_gz) and os.path.exists(audit_json):
@@ -416,7 +416,7 @@ def export_frozen_contrast_for_r(
     active = (lin_t >= min_expr_linear) | (lin_c >= min_expr_linear)
     has_pf = pfam_series.apply(lambda s: len(s) > 0).values
 
-    # Save FULL raw counts (for TMM lib.size pre-filter!) + keep mask + log2 matrix on kept genes
+    # Save full raw counts (for TMM library sizes), keep mask, and log2 matrix on retained genes
     keep_idx = expr_log2_df.index[active & has_pf]
     log2_out = expr_log2_df.loc[keep_idx, sub_cols].copy()
     log2_out.index.name = "gene_id"
@@ -425,7 +425,7 @@ def export_frozen_contrast_for_r(
 
     raw_p = ""
     if is_raw_counts:
-        # Save FULL pathogen raw count matrix (ALL pathogen genes -> exact TMM library sizes!)
+        # Save full pathogen raw count matrix for full-transcriptome TMM library sizes
         raw_out = raw_or_norm_df[sub_cols].copy()
         raw_out["has_pfam"] = has_pf.astype(int)
         raw_out["passes_cpm_filter"] = active.astype(int)
@@ -810,7 +810,7 @@ def main():
     py_rows.extend(run_python_camera_contrast(expr_sc, sc_caff, sc_ctrl, pfs_sc, m_sc))
     frozen_manifest.append(export_frozen_contrast_for_r("GSE214902_YeastCaffeine", df_sc, expr_sc, sc_caff, sc_ctrl, pfs_sc, m_sc, is_raw_counts=True))
 
-    # Save series disposition (100% factual on GSE103878!)
+    # Save GEO series inclusion/exclusion table
     series_disp = pd.DataFrame([
         {"gse": "GSE205689", "superseries": "GSE205689", "species": "Colletotrichum camelliae", "host": "Camellia sinensis (Tea)", "host_class": "MX_Host_InPlanta", "evidence_tier": "Tier2_Normalized_FPKM", "status": "Included_CAMERA", "n_contrasts": 1, "reason": "3v3 FPKM replicates, author-supplied Pfam IDs"},
         {"gse": "GSE226814", "superseries": "GSE226817", "species": "Moniliophthora roreri", "host": "Theobroma cacao (Pod)", "host_class": "MX_Host_InPlanta", "evidence_tier": "Tier1_RawCounts_Voom", "status": "Included_CAMERA", "n_contrasts": 3, "reason": f"Raw counts (3v3, 3v3, 7v3), self-proteome UP000017559 mapping ({aud_mr['total_mapped_pct']}% CDS, strict {aud_mr['strict_filtered_pct']}%)"},
@@ -839,7 +839,7 @@ def main():
     pd.DataFrame(frozen_manifest).to_csv(os.path.join(FROZEN_DIR, "frozen_manifest.csv"), index=False)
 
     # =========================================================================
-    # 7. RUN OFFICIAL BIOCONDUCTOR R (edgeR TMM + limma::voom + limma::camera)!
+    # 7. Run Bioconductor R (edgeR TMM + limma::voom + limma::camera)
     # =========================================================================
     if os.path.exists(RSCRIPT_EXE) and os.path.exists(R_BENCH_SCRIPT):
         print("\n[7/7] Running official Bioconductor R (edgeR TMM + limma::voom + limma::camera)...", flush=True)
@@ -850,7 +850,7 @@ def main():
     else:
         print("  [NOTE] Rscript not found in current environment; frozen matrices exported for offline R replay.", flush=True)
 
-    print("\nStage 6 GEO transcriptomics, provenance audit, and R limma::camera benchmark complete!", flush=True)
+    print("\nGEO transcriptomics, mapping provenance, and R limma::camera benchmark complete.", flush=True)
 
 
 if __name__ == "__main__":

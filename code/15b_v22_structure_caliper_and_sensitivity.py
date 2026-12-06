@@ -1,5 +1,5 @@
 """
-Stage 5b: Offline NJ-vs-ML control caliper audit and Mycenaceae exclusion sensitivity.
+Offline NJ-vs-ML distance-matching check and Mycenaceae exclusion sensitivity.
 Recomputes offline from frozen ortholog CSVs and NJ/ML patristic matrices:
   1. v22_control_caliper_nj_vs_ml.csv (pair-level NJ vs. ML caliper audit across all 11 matched pairs)
   2. v22_structure_mycenaceae_sensitivity.csv (Mycenaceae both-arms-excluded sensitivity across

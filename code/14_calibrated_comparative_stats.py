@@ -1,12 +1,12 @@
 """
-Stage 4 (v2 Re-Engineering): Null-Calibrated Freedman-Lane Residual Permutation,
+Comparative statistics: null-calibrated Freedman-Lane residual permutation,
 Independent Molecular-Phylogeny PGLS, Phylogenetic Branch-Shift Analysis, and
 HC3 Unbiased Proteome-Wide Screen.
 
 Implements null-calibrated comparative regressions, PGLS, branch-shift tests, and proteome-wide screening:
 1. Heteroskedastic & Homoskedastic Null Calibration Simulation (1,000 replicates) comparing:
    - HC3 asymptotic Wald t
-   - v1-style FWL label permutation (raw beta)
+   - Unstudentized FWL label permutation (raw beta)
    - Genuine Freedman-Lane reduced-model residual permutation (studentized HC3 t & raw beta)
    - Rademacher Wild Bootstrap on reduced-model residuals (studentized HC3 t)
 2. Rank-clean Eq. (2) Kingdom x Host interaction (NO redundant kingdom main effect absorbed
@@ -17,10 +17,10 @@ Implements null-calibrated comparative regressions, PGLS, branch-shift tests, an
    all non-biotroph plant Oomycota (C(18,3) = 816 exact combinations).
 4. Stratified within-kingdom, within-phylum, and 5 nested cohort analyses (C1-C5) + ecological
    plant-pathogen-only fungal control, BUSCO>=80%, synonym-drop, LOCO jackknife, and NB-GLM
-   on strictly deduplicated unique-protein counts (Stage 2).
+   on deduplicated unique-protein counts.
 5. Full disclosure of Sugar_tr (PF00083) and MFS_1/Sugar_tr ratio alongside all candidate
    detoxification/efflux modules with full BH-FDR q-values.
-6. Independent Molecular-Phylogeny Pagel's lambda PGLS (using Stage 3 15-marker single-copy
+6. Independent molecular-phylogeny Pagel's lambda PGLS (using the 15-marker single-copy
    molecular VCV) + ML Brownian ancestral-state / terminal-branch evolutionary shift test.
 7. HC3-consistent unbiased proteome-wide Pfam screen with BH-FDR q-values.
 """
@@ -89,7 +89,7 @@ def drop_zero_info_singleton_clades(df_sub: pd.DataFrame, mode: str) -> tuple:
     Automatically identify and drop zero-information singleton
     nuisance clades (n_clade == 1 whose observation has target-coefficient weight == 0, e.g.
     Mycenaceae in Plant-Associated-Only), WITHOUT dropping unit-leverage target observations
-    like P. megakarya in C3 (which has target weight == 1 and MUST be flagged NOT_ESTIMABLE)!
+    such as P. megakarya in C3 (unit leverage, flagged NOT_ESTIMABLE).
     """
     df_cur = df_sub.reset_index(drop=True).copy()
     dropped = []
@@ -120,7 +120,7 @@ def ols_hc3_fit(X: np.ndarray, y: np.ndarray, test_col: int) -> dict:
     """
     Fast vectorized OLS + HC3 standard error for a single target column.
     Finite-sample guards:
-      - NEVER clips hat diagonal h_ii to 0.999!
+      - Does not clip hat diagonal h_ii to 0.999.
       - Explicitly flags DEGENERATE_NO_RESIDUAL_VARIATION when covariate-projected SSE <= 1e-18.
       - Explicitly flags NOT_ESTIMABLE_UNIT_LEVERAGE when max(h_ii) >= 1 - 1e-6 (e.g. C3 P. megakarya).
     """
@@ -160,7 +160,7 @@ def ols_hc3_fit(X: np.ndarray, y: np.ndarray, test_col: int) -> dict:
             "h_exact": h,
         }
 
-    # 2. Unit leverage refusal (h_ii >= 1 - 1e-6, harmonized with Methods) — NEVER clip h_ii!
+    # 2. Unit leverage check (h_ii >= 1 - 1e-6); do not clip h_ii
     if max_h >= 1.0 - 1e-6:
         return {
             "inference_status": "NOT_ESTIMABLE_UNIT_LEVERAGE",
@@ -181,7 +181,7 @@ def ols_hc3_fit(X: np.ndarray, y: np.ndarray, test_col: int) -> dict:
             "h_exact": h,
         }
 
-    # 3. Valid HC3 sandwich with EXACT unclipped (1 - h_ii)!
+    # 3. HC3 sandwich estimator using unclipped (1 - h_ii)
     w = (resid / (1.0 - h)) ** 2
     meat = (X.T * w) @ X
     cov_hc3 = XtX_inv @ meat @ XtX_inv
@@ -221,7 +221,7 @@ def freedman_lane_and_wild_test(
     """
     Genuine Freedman-Lane reduced-model residual permutation (studentized HC3 t & raw beta)
     AND Rademacher Wild Bootstrap (studentized HC3 t) preserving reduced-model fitted values.
-    Refuses HC3 inference cleanly on unit-leverage or zero-residual-variance designs!
+    Marks unit-leverage or zero-residual-variance designs as non-estimable.
     """
     full = ols_hc3_fit(X_full, y, test_col)
     n, k = X_full.shape
@@ -279,7 +279,7 @@ def freedman_lane_and_wild_test(
     cnt_fl_b = 0
     cnt_wild_t = 0
     h_r = np.sum((X_red @ XtX_r_inv) * X_red, axis=1)
-    assert float(np.max(h_r)) < 1.0 - 1e-6, "Reduced model has unit leverage!"
+    assert float(np.max(h_r)) < 1.0 - 1e-6, "Reduced model has unit leverage"
     e_r_wild_base = e_r / np.sqrt(1.0 - h_r)
 
     chunk = 1000
@@ -432,7 +432,7 @@ def build_design_interaction(df_sub: pd.DataFrame) -> tuple:
     for cl in clades:
         cols.append((df_sub["clade"] == cl).values.astype(np.float64))
     X_full = np.column_stack(cols)
-    X_red = X_full[:, 1:]  # Keeps common MX main effect under H0: beta_interaction == 0!
+    X_red = X_full[:, 1:]  # Retains common MX main effect under H0: beta_interaction == 0
     clade_indices = [np.where((df_sub["clade"] == cl).values)[0] for cl in clades]
     return X_full, X_red, 0, clade_indices
 
@@ -441,7 +441,7 @@ def run_null_calibration_simulation(df_c1: pd.DataFrame, df_fungi: pd.DataFrame)
     """
     1,000-replicate null calibration benchmark (BEFORE selecting candidate inference rule).
     Tests Type I error at alpha=0.05 & 0.01 under both Homoskedastic Gaussian and
-    Heteroskedastic Heavy-Tailed (clade/treatment variance-imbalanced t_5) null models!
+    heteroskedastic heavy-tailed (variance-imbalanced t_5) null models.
     """
     rng = np.random.default_rng(SEED + 101)
     sim_rows = []
@@ -522,7 +522,7 @@ def run_null_calibration_simulation(df_c1: pd.DataFrame, df_fungi: pd.DataFrame)
                 t_w = b_w / np.sqrt(np.maximum(c_hc3_sq @ (res_w ** 2), 1e-18))
                 p_wild_arr[r] = (np.sum(np.abs(t_w) >= abs(t_obs)) + 1.0) / (B_inner + 1.0)
 
-                # v1-style FWL raw-beta label permutation (permuting residualized x inside clades)
+                # Unstudentized FWL raw-beta label permutation within clades
                 x_res = M_red @ X_full[:, tcol]
                 Xp_l = np.empty((n, B_inner))
                 for idxs in c_idx:
@@ -620,7 +620,7 @@ def phylogenetic_branch_shift_analysis(tree, df_all: pd.DataFrame, trait_cols: l
     ML Brownian ancestral-state reconstruction (Felsenstein pruning /
     squared-change parsimony weighted by inverse branch lengths) on the rooted independent
     molecular tree -> measures terminal-branch evolutionary shift (tip - reconstructed parent)
-    and rate-standardized shift (Delta / sqrt(branch_length)) on MX-host vs. Non-MX branches!
+    and rate-standardized shift (Delta / sqrt(branch_length)) across MX vs. Non-MX branches.
     """
     # Map tips and internal nodes
     all_nodes = list(tree.find_clades(order="postorder"))
@@ -662,7 +662,7 @@ def phylogenetic_branch_shift_analysis(tree, df_all: pd.DataFrame, trait_cols: l
         # Pass 2 (preorder): exact marginal ML ancestral state at every internal node
         # Under BM, exact ML state of node u given ALL tips is weighted average of its
         # children AND its parent (re-rooting at u) — solved directly via linear system
-        # of weighted neighbor averages!
+        # of weighted neighbor averages.
         internal = [nd for nd in all_nodes if not nd.is_terminal()]
         int_idx = {nd: i for i, nd in enumerate(internal)}
         ni = len(internal)
@@ -686,7 +686,7 @@ def phylogenetic_branch_shift_analysis(tree, df_all: pd.DataFrame, trait_cols: l
         anc_vals = np.linalg.solve(A_sys, b_sys)
         anc_map = {nd: float(anc_vals[i]) for i, nd in enumerate(internal)}
 
-        # Compute terminal branch shifts for C1_clean_matched tips (STRICTLY sorted() for cross-PYTHONHASHSEED determinism!)
+        # Compute terminal branch shifts for primary cohort tips in sorted up_id order for determinism
         branch_recs = []
         for up_id in sorted(c1_set):
             nd = tip_map[up_id]
@@ -742,13 +742,13 @@ def phylogenetic_branch_shift_analysis(tree, df_all: pd.DataFrame, trait_cols: l
                 "p_hc3": np.nan,
             })
 
-        # Also test Kingdom x MX interaction directly on branch shifts!
+        # Test Kingdom x MX interaction on terminal branch shifts
         # (Positive fungal branch shift minus negative Phytophthora branch shift)
         f_mx = dfb[(dfb["kingdom"] == "Fungi") & (dfb["mx_any"] == 1)]["delta"].values
         f_non = dfb[(dfb["kingdom"] == "Fungi") & (dfb["mx_any"] == 0)]["delta"].values
         o_mx = dfb[(dfb["kingdom"] == "Stramenopila") & (dfb["mx_any"] == 1)]["delta"].values
         o_non = dfb[(dfb["kingdom"] == "Stramenopila") & (dfb["mx_any"] == 0)]["delta"].values
-        # OLS interaction on branch deltas (explicit dedicated columns — ZERO column overloading!)
+        # OLS interaction on branch deltas using dedicated interaction columns
         df_b2 = dfb.copy()
         df_b2["proteins"] = df_idx.loc[df_b2["up_id"], "proteins"].values
         df_b2["busco_pct"] = df_idx.loc[df_b2["up_id"], "busco_pct"].values
@@ -786,13 +786,13 @@ def main():
         how="inner",
     )
     assert len(df) == 260
-    # QC Gate A8: exclude the 4 newly released UniProt proteomes with 0 InterPro/Pfam annotations
+    # Pfam annotation QC: exclude 4 UniProt releases with 0 InterPro/Pfam annotations
     df = df[df["pfam_annotated_qc_pass"] == 1].copy().reset_index(drop=True)
     assert len(df) == 256, f"Expected 256 Pfam-annotated proteomes, got {len(df)}"
 
     # Precompute log2-per-10k normalized metrics for all key unique-protein modules & families
     count_targets = {
-        # Candidate detoxification & efflux families (strictly deduplicated!)
+        # Candidate detoxification and efflux families (deduplicated unique proteins)
         "CYP450": "PF00067_u",
         "CYP450_Full300": "CYP450_Full300_unique",
         "CPR_Flavodoxin": "PF00258_u",
@@ -819,14 +819,14 @@ def main():
         "MFS_1": "PF07690_u",
         "MFS_1_only": "MFS_1_only_unique",
         "MATE": "PF01554_u",
-        # Module unions (strictly deduplicated)
+        # Module unions (deduplicated unique proteins)
         "MOD_Phase1_Oxidation": "MOD_Phase1_Oxidation_union",
         "MOD_Formaldehyde_GSH": "MOD_Phase1_Formaldehyde_GSH_union",
         "MOD_Purine_Catabolism": "MOD_Purine_Catabolism_union",
         "MOD_Purine_Transport": "MOD_Purine_Transport_union",
         "MOD_Efflux_ABC": "MOD_Efflux_ABC_union",
         "MOD_Efflux_MFS_MATE": "MOD_Efflux_MFS_MATE_union",
-        # Negative controls (explicitly disclosed!)
+        # Negative controls
         "Sugar_tr": "PF00083_u",
         "GH5_Cellulase": "PF00150_u",
         "GH28_Pectinase": "PF00295_u",
@@ -854,7 +854,7 @@ def main():
     for rcol in ratio_targets:
         df[f"Y_{rcol}"] = df[rcol].astype(np.float64)
 
-    # Save enriched analysis table for full clean-room reproducibility
+    # Save analysis master table for offline reproducibility
     df.to_csv(os.path.join(_env.DATA_CURATED, "v2_analysis_master_256.csv"), index=False)
 
     # =========================================================================
@@ -1029,7 +1029,7 @@ def main():
             strat_rows.append(row)
 
     df_strat = pd.DataFrame(strat_rows)
-    # Compute BH-FDR q-values strictly within each stratum across the 20 pre-specified candidate families!
+    # Compute within-stratum BH-FDR q-values across the 20 pre-specified candidate families
     df_strat["q_bh_fl_hc3t"] = np.nan
     df_strat["q_bh_wild_hc3t"] = np.nan
     df_strat["q_bh_hc3"] = np.nan
@@ -1151,7 +1151,7 @@ def main():
     print(df_branch[df_branch["trait"].isin(["Y_CYP_vs_ABCG_union_log2ratio", "Y_CYP450", "Y_ABCG_Any_unique", "Y_MOD_Housekeeping"])].to_string(index=False))
 
     # =========================================================================
-    # STEP 7: TROPHIC GUILD BENCHMARK (CLEANLY SEPARATING AQUATIC/ANIMAL OOMYCOTA!)
+    # Step 7: Trophic guild summary separating plant-pathogenic and non-plant oomycetes
     # =========================================================================
     # Explicitly separates ALL 260 proteomes into clean mutually exclusive biological guilds
     def assign_guild_table(r):
@@ -1206,7 +1206,7 @@ def main():
     # STEP 8: RE-ENGINEERED HC3 UNBIASED PROTEOME-WIDE PFAM SCREEN + BH-FDR
     # (Unclipped leverage guard 1-1e-6, zero-residual detection
     #  SSE <= 1e-18 -> DEGENERATE_NO_RESIDUAL_VARIATION with conservative P=1.0
-    #  inside fixed 5,449-domain BH-FDR, and stable (p_hc3, pfam) tie-breaking!)
+    #  inside fixed 5,449-domain BH-FDR, with deterministic (p_hc3, pfam) ordering)
     # =========================================================================
     print(f"\nRunning HC3-consistent unbiased proteome-wide Pfam screen (Fungi C1, n={len(df_c1_fungi)})...", flush=True)
     pmat = pd.read_parquet(PFAM_MAT_PATH)
@@ -1278,7 +1278,7 @@ def main():
         print("\nTannase (PF07519) in HC3 proteome-wide screen:")
         print(df_scr[df_scr["pfam"] == "PF07519"].to_string(index=False))
 
-    print(f"\nAll Stage 4 calibrated statistics written -> {OUT_DIR}")
+    print(f"\nComparative statistics written -> {OUT_DIR}")
 
 
 if __name__ == "__main__":

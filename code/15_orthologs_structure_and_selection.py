@@ -1,5 +1,5 @@
 """
-Stage 5: Exhaustive reciprocal best-hit orthologs, 3D masks, and codon dN/dS.
+Exhaustive reciprocal best-hit orthologs, 3D catalytic-neighborhood masks, and codon dN/dS.
 Implements verified templates, distance-matched controls, and 3-radius sensitivity:
   1. Fail-fast verified Swiss-Prot templates (P17549 A. niger CYP53A1/BphA, P32568 S. cerevisiae
      Snq2, Q00511 A. flavus UOX; Q12609 permanently banned).
@@ -80,7 +80,7 @@ VERIFIED_TEMPLATES = {
     },
 }
 
-# 12 strictly DISJOINT MX vs Non-MX sister pairs across 8 clades (ZERO proteome reuse!)
+# 12 disjoint MX vs Non-MX sister pairs across 8 clades (no proteome reuse)
 MX_SISTER_PAIRS = [
     ("MX_Coll_1_kahawae_vs_sublineola", "Colletotrichum", "Ascomycota", "Fungi", "UP001281614", "UP000027238"),
     ("MX_Coll_2_costaricense_vs_acutatum", "Colletotrichum", "Ascomycota", "Fungi", "UP001240678", "UP001244207"),
@@ -96,9 +96,9 @@ MX_SISTER_PAIRS = [
     ("MX_Oom_2_palmivora_vs_sojae", "Oomycota", "Oomycota", "Stramenopila", "UP000237271", "UP000002640"),
 ]
 
-# 11 strictly DISJOINT phylogenetic-distance-matched Non-MX control pairs (caliper |d_ctrl - d_mx| <= 0.05!)
-# Matched 1-to-1 within the same clade on 15-marker molecular patristic distance (ZERO proteome reuse!).
-# Cantharellales has no remaining disjoint non-MX pair within +-0.05 caliper -> explicitly logged as unmatched!
+# 11 disjoint distance-matched Non-MX control pairs (|d_ctrl - d_mx| <= 0.05)
+# Matched 1-to-1 within each clade on 15-marker molecular patristic distance without proteome reuse.
+# Cantharellales has no remaining disjoint non-MX pair within +-0.05 distance threshold (logged as unmatched).
 CTRL_NONMX_PAIRS = [
     ("CTRL_Coll_1_simmondsii_vs_truncatum", "Colletotrichum", "Ascomycota", "Fungi", "UP000070328", "UP000805649"),
     ("CTRL_Coll_2_lupini_vs_nymphaeae", "Colletotrichum", "Ascomycota", "Fungi", "UP000830671", "UP000070054"),
@@ -114,7 +114,7 @@ CTRL_NONMX_PAIRS = [
 ]
 
 _all_pair_ups = [u for p in (MX_SISTER_PAIRS + CTRL_NONMX_PAIRS) for u in (p[4], p[5])]
-assert len(_all_pair_ups) == len(set(_all_pair_ups)), "Proteome reuse detected across disjoint pairs!"
+assert len(_all_pair_ups) == len(set(_all_pair_ups)), "Proteome reuse detected across disjoint pairs"
 
 KD = {
     "A": 1.8, "R": -4.5, "N": -3.5, "D": -3.5, "C": 2.5, "Q": -3.5, "E": -3.5,
@@ -152,7 +152,7 @@ def verify_and_fetch_templates() -> tuple:
     audit_recs = []
     for key, spec in VERIFIED_TEMPLATES.items():
         acc = spec["accession"]
-        assert acc != "Q12609", "FORBIDDEN accession Q12609 detected!"
+        assert acc != "Q12609", "Excluded accession Q12609 detected"
         jpath = os.path.join(TMPL_DIR, f"{acc}.json")
         if os.path.exists(jpath) and os.path.getsize(jpath) > 500:
             with open(jpath, "r", encoding="utf-8") as f:
@@ -257,7 +257,7 @@ def select_exhaustive_rbh_pair_orthologs(
 ) -> dict | None:
     """
     EXHAUSTIVE all-candidate global alignment Reciprocal Best-Hit (RBH) putative ortholog selection
-    across EVERY length-filtered family member in proteomes A and B (ZERO k-mer top-6 truncation!).
+    across all length-filtered family members in proteomes A and B.
     Records candidate counts, 1st/2nd alignment score margins, ties, and alignment coverage.
     """
     cand_a = sorted([acc for acc, s in seqs_a.items() if min_len <= len(s) <= max_len])
@@ -563,7 +563,7 @@ def fetch_verified_cds_for_uniprot(acc: str, expected_aa: str) -> dict:
 
 def main():
     t0 = time.time()
-    print("=== STAGE 5: EXHAUSTIVE RBH, DISTANCE-MATCHED CONTROLS, RADIUS SENSITIVITY ===", flush=True)
+    print("=== Exhaustive RBH, Distance-Matched Controls, and Radius Sensitivity ===", flush=True)
     tmpl_seqs, _ = verify_and_fetch_templates()
 
     led = pd.read_csv(LEDGER_PATH).set_index("up_id")
@@ -624,7 +624,7 @@ def main():
         os.path.join(OUT_DIR, "v21_rbh_orthology_audit.csv"), index=False
     )
 
-    # Fetch template AFDB structures at 3 radii (8.0, 10.5, 12.0 A!) + ortholog CIFs & ENA CDS
+    # Fetch template AFDB structures across 3 radii (8.0, 10.5, 12.0 A), ortholog CIFs, and ENA CDS
     tmpl_pocket_radii = {}
     for fk, spec in VERIFIED_TEMPLATES.items():
         tacc = spec["accession"]
@@ -710,7 +710,7 @@ def main():
 
     pd.DataFrame(protein_rows).to_csv(os.path.join(OUT_DIR, "v2_ortholog_3d_pockets.csv"), index=False)
 
-    # Export explicit A0A9P7I752 residue selector TSV (Item 15: 25 projected vs 27 direct vs heme vs I-helix!)
+    # Export A0A9P7I752 residue selector TSV (25 projected vs 27 coordinate-neighborhood, heme, and I-helix)
     if ("CYP53A1", "A0A9P7I752") in struct_cache and struct_cache[("CYP53A1", "A0A9P7I752")] is not None:
         di = struct_cache[("CYP53A1", "A0A9P7I752")]
         proj_25 = {i + 1 for i in tmpl_map_cache[("CYP53A1", "A0A9P7I752")][10.5]["idx_set"]}
@@ -733,7 +733,7 @@ def main():
         pd.DataFrame(sel_rows).to_csv(os.path.join(OUT_DIR, "v21_A0A9P7I752_pocket_selectors.tsv"), sep="\t", index=False)
         print(f"  Exported v21_A0A9P7I752_pocket_selectors.tsv: projected={len(proj_25)}, direct={len(dir_27)}, direct-only={sorted(dir_27 - proj_25)}", flush=True)
 
-    # Evaluate primary 10.5 A + radius sensitivity (8.0, 10.5, 12.0 A) + save offline sequence/CDS/alignment bundle!
+    # Evaluate primary 10.5 A and sensitivity radii (8.0, 12.0 A) and save offline sequence/CDS bundle
     pair_rows_105 = []
     rad_sens_rows = []
     offline_seq_bundle = {"templates": VERIFIED_TEMPLATES, "proteins": {}, "pairs": []}
@@ -961,7 +961,7 @@ def main():
     print(df_summ.to_string(index=False))
     print("\n================ MX vs. DISTANCE-MATCHED CONTROL COMPARISON ================")
     print(df_comp.to_string(index=False))
-    print(f"\nStage 5 complete in {time.time()-t0:.1f}s!", flush=True)
+    print(f"\nOrtholog structure and codon selection analysis complete in {time.time()-t0:.1f}s.", flush=True)
 
 
 def export_v22_caliper_and_mycenaceae_sensitivity(df_pairs: pd.DataFrame, df_bal: pd.DataFrame):

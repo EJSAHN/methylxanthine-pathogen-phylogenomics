@@ -1,5 +1,5 @@
 """
-Stage 4d: Multi-tree PGLS sensitivity, transition LOTO, cross-clade ranking, and conditional power grid.
+Multi-tree PGLS sensitivity, transition LOTO, cross-clade ranking, and parametric power grid.
   1. Multi-Tree & Multi-Covariance PGLS Sensitivity across 7 phylogenetic specifications:
        - 5 ML-tree-based Pagel's lambda covariance specifications:
          (a) ML correlation kernel (lambda_max = 0.995)
@@ -225,7 +225,7 @@ def wilson_ci(k: int, n: int, z: float = 1.959963984540054) -> tuple[float, floa
 def fit_pgls_lam_eig(X_rot: np.ndarray, y_rot: np.ndarray, eigvals: np.ndarray, test_col: int, lam_max: float = 0.995) -> dict:
     """
     Exact spectral-accelerated ML Pagel's lambda PGLS for unit-diagonal correlation kernel V = Q diag(d) Q^T.
-    M(lam) = (1 - lam) I + lam V = Q diag((1 - lam) + lam * d) Q^T. Exact to ~1e-15 vs Cholesky!
+    M(lam) = (1 - lam) I + lam V = Q diag((1 - lam) + lam * d) Q^T (matches Cholesky to ~1e-15).
     """
     n, k = X_rot.shape
     df_r = max(n - k, 1)
@@ -317,7 +317,7 @@ def main():
     df_p  = df[(df["oomycota_subgroup"] == "Plant_Phytophthora") & (df["mx_status_v1"] != "Ctrl_Nicotine")].copy().reset_index(drop=True)
 
     # =========================================================================
-    # 1. MULTI-TREE & MULTI-COVARIANCE PGLS SENSITIVITY MATRIX (7 SPECS!)
+    # 1. Multi-tree and multi-covariance PGLS sensitivity matrix (7 specifications)
     # =========================================================================
     print("=== 1. MULTI-TREE & MULTI-COVARIANCE PGLS SENSITIVITY (7 PHYLOGENETIC SPECS) ===", flush=True)
     mt_rows = []
@@ -519,7 +519,7 @@ def main():
     print(df_pdiag.to_string(index=False))
 
     # =========================================================================
-    # 5. CONDITIONAL ML LAMBDA-PGLS EFFECT INTERVALS & POWER GRID (AMENDMENTS A17, A23)
+    # 5. Model-conditional ML lambda-PGLS 95% CIs and parametric power grid
     #    (a) v23_pgls_effect_intervals.csv: model-conditional 95% CIs & fold-change intervals
     #    (b) v22_pgls_power_and_mde_simulation.csv: plug-in Gaussian ML covariance power grid
     #        for CYP450 and MATE common MX slopes (nominal alpha=0.05, N=500/cell, lambda re-estimated)

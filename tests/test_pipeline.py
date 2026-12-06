@@ -51,11 +51,11 @@ def test_03_hc3_unit_leverage_and_zero_variance_refusal():
     st14 = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(st14)
 
-    # (a) Synthetic FULL-RANK design with a single unit-leverage target observation (h_ii = 1.0)
+    # (a) Synthetic full-rank design with a single unit-leverage target observation (h_ii = 1.0)
     rng = np.random.default_rng(7)
     n = 20
     x_target = np.zeros(n)
-    x_target[0] = 1.0  # Full rank with intercept + covariate, yet h_00 == 1.0!
+    x_target[0] = 1.0  # Full rank with intercept + covariate, yet h_00 == 1.0
     x_cov = rng.standard_normal(n)
     X_unit = np.column_stack([x_target, np.ones(n), x_cov])
     assert np.linalg.matrix_rank(X_unit) == 3
@@ -64,15 +64,15 @@ def test_03_hc3_unit_leverage_and_zero_variance_refusal():
     assert r_u["inference_status"] == "NOT_ESTIMABLE_UNIT_LEVERAGE", f"Failed to refuse h=1: {r_u}"
     assert np.isnan(r_u["se_hc3"]) and np.isnan(r_u["p_hc3"]) and np.isnan(r_u["ci_lo"])
 
-    # (b) Synthetic DEGENERATE zero-residual-variance design after covariate projection
+    # (b) Synthetic degenerate zero-residual-variance design after covariate projection
     x_mx = np.array([1, 1, 1] + [0] * 17, dtype=float)
     X_deg = np.column_stack([x_mx, np.ones(n), x_cov])
-    y_deg = 2.0 - 0.5 * x_cov  # Exact linear function of covariate -> 0 residual variance!
+    y_deg = 2.0 - 0.5 * x_cov  # Linear function of covariate -> 0 residual variance
     r_d = st14.ols_hc3_fit(X_deg, y_deg, test_col=0)
     assert r_d["inference_status"] == "DEGENERATE_NO_RESIDUAL_VARIATION", f"Failed to flag degenerate: {r_d}"
     assert r_d["p_hc3"] == 1.0 and np.isnan(r_d["se_hc3"])
 
-    # (c) Live C3 interaction rows MUST ALL be flagged NOT_ESTIMABLE_UNIT_LEVERAGE
+    # (c) Live C3 interaction rows must all be flagged NOT_ESTIMABLE_UNIT_LEVERAGE
     df_int = pd.read_csv(os.path.join(BASE, "results", "v2_stats", "v2_kingdom_interaction_results.csv"))
     c3 = df_int[df_int["cohort"] == "C3_Strict_MX"]
     assert len(c3) == 12
@@ -86,9 +86,9 @@ def test_03_hc3_unit_leverage_and_zero_variance_refusal():
     deg = df_st[df_st["inference_status"] == "DEGENERATE_NO_RESIDUAL_VARIATION"]
     assert len(deg) >= 7
     assert (deg["p_fl_hc3t"] == 1.0).all()
-    # Every stratum has all 20 pre-specified candidates in fixed-panel BH-FDR (zero silent skipping!)
+    # Every stratum has all 20 pre-specified candidates in fixed-panel BH-FDR
     for sname, sub in df_st.groupby("stratum"):
-        assert int(sub["is_fdr_candidate_20"].sum()) == 20, f"{sname} missing FDR candidates!"
+        assert int(sub["is_fdr_candidate_20"].sum()) == 20, f"{sname} missing FDR candidates"
 
     # (e) Proteome-wide screen: 19 zero-residual Pfams flagged DEGENERATE with P=1.0, SE=NaN, stable rank
     df_scr = pd.read_csv(os.path.join(BASE, "results", "v2_stats", "v2_proteome_wide_hc3_screen_fungi.csv"))
@@ -99,7 +99,7 @@ def test_03_hc3_unit_leverage_and_zero_variance_refusal():
     assert int((df_scr["q_bh_hc3"] < 0.05).sum()) == 9
     # Deterministic (p_hc3, pfam) tie-breaking order
     keys_obs = list(zip(df_scr["p_hc3"].tolist(), df_scr["pfam"].tolist()))
-    assert keys_obs == sorted(keys_obs), "Proteome screen not deterministically sorted by (p_hc3, pfam)!"
+    assert keys_obs == sorted(keys_obs), "Proteome screen not deterministically sorted by (p_hc3, pfam)"
 
 
 def test_04_branch_shift_determinism_and_clean_schema():
@@ -108,10 +108,10 @@ def test_04_branch_shift_determinism_and_clean_schema():
     r_int = df_br[(df_br["trait"] == "Y_CYP450") & (df_br["group"] == "Kingdom_x_MX_BranchShift_Interaction")].iloc[0]
     assert pd.isna(r_int["p_mwu_delta"]) and pd.notna(r_int["p_fl_hc3t"])
     df_sp = pd.read_csv(os.path.join(BASE, "results", "v2_stats", "v2_species_branch_shifts_c1.csv"))
-    # Strict sorted up_id order within every trait -> zero PYTHONHASHSEED non-determinism!
+    # Sorted up_id order within every trait ensures cross-PYTHONHASHSEED determinism
     for tr, sub in df_sp.groupby("trait"):
         ups = sub["up_id"].tolist()
-        assert ups == sorted(ups), f"Trait {tr} species branch shifts not deterministically sorted!"
+        assert ups == sorted(ups), f"Trait {tr} species branch shifts not deterministically sorted"
     # Verify species branch lengths match 10-decimal ML Newick (< 1e-8)
     nwk_p = os.path.join(BASE, "results", "v2_molecular_phylogeny", "v21_ml_tree_256_rooted.nwk")
     tree = Phylo.read(nwk_p, "newick")
@@ -254,14 +254,14 @@ def test_08_zero_hardcoded_figure_stats():
     fig_src = open(os.path.join(BASE, "code", "17_generate_v2_figures.py"), "r", encoding="utf-8").read()
     for bad in ("P_FL$ = 0.025", "P_FL = 0.025", "exact P = 0.041", "q = 0.026", "P = 0.670", "P=0.0005"):
         assert bad not in fig_src, f"Hard-coded statistic found in 17_generate_v2_figures.py: {bad}"
-    # Cross-OS DejaVu Sans lock + PDF width <= 6.50 in assertion (explicit skip/fail if fitz absent!)
-    assert '["DejaVu Sans"]' in fig_src, "17_generate_v2_figures.py must lock cross-OS DejaVu Sans font!"
+    # Cross-OS DejaVu Sans lock + PDF width <= 6.50 in + bold-harmony check
+    assert '["DejaVu Sans"]' in fig_src, "17_generate_v2_figures.py must lock cross-OS DejaVu Sans font"
     try:
         import fitz
     except ImportError:
         if os.environ.get("AUDIT_STRICT", "0") == "1":
-            raise RuntimeError("PyMuPDF (fitz) is required under AUDIT_STRICT=1 for PDF width check!")
-        print("  [NOTE] PyMuPDF (fitz) not installed; PDF width sub-check skipped (set AUDIT_STRICT=1 to require).")
+            raise RuntimeError("PyMuPDF (fitz) is required under AUDIT_STRICT=1 for PDF verification")
+        print("  [NOTE] PyMuPDF (fitz) not installed; PDF sub-checks skipped (set AUDIT_STRICT=1 to require).")
         fitz = None
     if fitz is not None:
         for stem in _env.FIGURE_STEMS:
@@ -269,29 +269,38 @@ def test_08_zero_hardcoded_figure_stats():
             assert os.path.exists(pdf_p), f"Missing figure PDF: {pdf_p}"
             with fitz.open(pdf_p) as d_pdf:
                 w_in = d_pdf[0].rect.width / 72.0
-            assert w_in <= 6.50, f"Figure {stem}.pdf width {w_in:.3f} in exceeds 6.50 in cap!"
-    # Subfamily evaluation verdict (journal-free scientific state), species roster, and harmonized numerical thresholds
+                mixed_b = []
+                for blk in d_pdf[0].get_text("dict")["blocks"]:
+                    if blk["type"] != 0:
+                        continue
+                    for ln in blk["lines"]:
+                        fonts = {sp["font"] for sp in ln["spans"] if sp["text"].strip()}
+                        if any("Bold" in f for f in fonts) and any("Bold" not in f for f in fonts):
+                            mixed_b.append("".join(sp["text"] for sp in ln["spans"]))
+            assert w_in <= 6.50, f"Figure {stem}.pdf width {w_in:.3f} in exceeds 6.50 in cap"
+            assert not mixed_b, f"Figure {stem}.pdf has mixed bold/non-bold text lines: {mixed_b[:3]}"
+    # Subfamily evaluation summary, species roster, and harmonized numerical thresholds
     verdict_p = os.path.join(BASE, "results", "v23_pilot", "stage1_pilot_verdict.json")
-    assert os.path.exists(verdict_p), "Missing subfamily pilot verdict JSON!"
+    assert os.path.exists(verdict_p), "Missing subfamily evaluation summary JSON"
     verdict = json.load(open(verdict_p, encoding="utf-8"))
-    assert verdict["decision"] == _env.PILOT_DECISION_NO_SIGNAL, f"Unexpected pilot decision: {verdict['decision']}"
-    assert os.path.exists(os.path.join(BASE, "protocol", "species_roster.csv")), "Missing protocol/species_roster.csv!"
+    assert verdict["decision"] == _env.PILOT_DECISION_NO_SIGNAL, f"Unexpected subfamily decision: {verdict['decision']}"
+    assert os.path.exists(os.path.join(BASE, "protocol", "species_roster.csv")), "Missing protocol/species_roster.csv"
     s14 = open(os.path.join(BASE, "code", "14_calibrated_comparative_stats.py"), "r", encoding="utf-8").read()
-    assert "1.0 - 1e-6" in s14 and "1.0 - 1e-8" not in s14, "Unit leverage threshold not harmonized to 1-1e-6!"
-    assert "n=204" not in s14, "Stale hardcoded n=204 print header found in script 14!"
+    assert "1.0 - 1e-6" in s14 and "1.0 - 1e-8" not in s14, "Unit leverage threshold not harmonized to 1-1e-6"
+    assert "n=204" not in s14, "Stale hardcoded n=204 print header found in script 14"
     s13d = open(os.path.join(BASE, "code", "13d_v21_msa_ml_phylogeny_and_sensitivity.py"), "r", encoding="utf-8").read()
-    assert "1,000 UFBoot2" not in s13d, "Stale UFBoot2 wording in 13d!"
+    assert "1,000 UFBoot2" not in s13d, "Stale bootstrap label in 13d"
 
 
 def test_09_figure_component_medians_and_quality_guards():
-    """Verify Figure 2B avoids additive-median fallacy and Figure generator enforces >=6.0 pt and 0 clipped points."""
+    """Verify Figure 2B avoids additive-median fallacy and figure generator enforces >=6.0 pt and 0 clipped points."""
     fig_src = open(os.path.join(BASE, "code", "17_generate_v2_figures.py"), "r", encoding="utf-8").read()
-    assert "max(am - fm - hm" not in fig_src, "Additive median subtraction found in Figure 2B!"
+    assert "max(am - fm - hm" not in fig_src, "Additive median subtraction found in Figure 2B"
     assert "assert_figure_quality" in fig_src and "min_font_pt: float = 6.0" in fig_src
     # Direct verification of species-level residual Other ABC-G medians on curated master 256
     df_m = pd.read_csv(os.path.join(BASE, "data_curated", "v2_analysis_master_256.csv"))
     other = df_m["ABCG_Any_unique"] - df_m["ABCG_Full_PDR_unique"] - df_m["ABCG_Half_unique"]
-    assert (other >= 0).all(), "Negative residual ABC-G component count found!"
+    assert (other >= 0).all(), "Negative residual ABC-G component count found"
     aq = df_m[(df_m["kingdom"] == "Stramenopila") & (df_m["oomycota_subgroup"] == "Aquatic_Animal_Mycoparasite_Oomycota")]
     assert abs(float((aq["ABCG_Any_unique"] - aq["ABCG_Full_PDR_unique"] - aq["ABCG_Half_unique"]).median()) - 7.5) < 1e-9
     pmx = df_m[(df_m["kingdom"] == "Stramenopila") & (df_m["oomycota_subgroup"] == "Plant_Phytophthora") & (df_m["mx_any"] == 1)]

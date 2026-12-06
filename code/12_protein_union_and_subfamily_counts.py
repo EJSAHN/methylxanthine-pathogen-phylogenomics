@@ -1,11 +1,11 @@
 """
-Stage 2 (v2 Re-Engineering): Per-Protein Pfam Architecture & Unique-Protein Union Counts (n = 260).
+Per-protein Pfam architecture retrieval and deduplicated unique-protein union counts (n = 260).
 
 Computes deduplicated unique-protein module counts across multi-domain families (
 dual-domain ABC-G PF06422+PF01061 overlap, and MFS_1/Sugar_tr overlap):
 1. Streams exact per-protein (Entry, Length, Pfam) records for all 38 pre-specified panel Pfams
    across all 260 UniProt Reference Proteomes via UniProtKB /uniprotkb/stream (cached locally).
-2. Computes 100% deduplicated unique-protein counts per Pfam and per functional module union.
+2. Computes deduplicated unique-protein counts per Pfam and per functional module union.
 3. Explicitly quantifies double-counting eliminated compared with naive domain-sum aggregation.
 4. Classifies architecture-verified transporter subfamilies:
    - ABCG_Any_unique: unique proteins with PF06422 OR PF01061
@@ -204,7 +204,7 @@ def main():
                 "inflation_pct": (100.0 * (naive_sum - union_cnt) / union_cnt) if union_cnt > 0 else 0.0,
             })
 
-        # Architecture-verified subfamily counts (ZERO double counting!)
+        # Architecture-partitioned subfamily counts without domain double-counting
         lengths = dfp["Length"].values
         abcg_any = 0
         abcg_full_pdr = 0
@@ -267,7 +267,7 @@ def main():
         rec["GST_unique"] = gst_union
         rec["XDH_unique"] = xdh_union
 
-        # Composite log2 ratios on strictly deduplicated protein counts
+        # Composite log2 ratios on deduplicated unique-protein counts
         cyp_u = pf_counts["PF00067"]
         pf6422_u = pf_counts["PF06422"]
         pf1061_u = pf_counts["PF01061"]

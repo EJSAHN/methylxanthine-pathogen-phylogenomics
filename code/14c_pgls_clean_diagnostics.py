@@ -4,7 +4,7 @@ Clean Phylogenetic Comparative Diagnostics (14c):
    vs. WITH clade fixed effects.
 2. Ornstein-Uhlenbeck (OU) PGLS (V_ij = exp(-alpha * patristic_ij)) — adaptive-optimum evolutionary model.
 3. Exact Nearest-Phylogenetic-Sister Paired Contrasts on the 15-marker molecular tree for ALL 16 MX
-   species (zero VCV conditioning pathology, exact sign test & paired Wilcoxon!).
+   species (exact sign test and paired Wilcoxon test).
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -143,7 +143,7 @@ for feat in [
 
 pd.DataFrame(pgls_rows).to_csv(os.path.join(OUT_DIR, "v2_pgls_standard_and_ou.csv"), index=False)
 
-# 3. Exact Nearest-Phylogenetic-Sister Contrasts for ALL 16 MX species on the 15-marker tree!
+# 3. Nearest-phylogenetic-sister contrasts for all 16 MX species on the 15-marker tree
 print("\n=== 3. NEAREST-PHYLOGENETIC-SISTER CONTRASTS (15-Marker Molecular Tree) ===")
 non_c1 = df_c1[df_c1["mx_any"] == 0].set_index("up_id")
 mx_c1 = df_c1[df_c1["mx_any"] == 1].copy()

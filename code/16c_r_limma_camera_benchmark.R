@@ -75,17 +75,17 @@ for (i in seq_len(nrow(man))) {
   res_l2$raw_lfc_direction <- ifelse(res_l2$mean_lfc_log2mat > 0, "UP", "DOWN")
   res_l2$delta_lfc_direction <- ifelse(res_l2$delta_vs_bg_log2mat > 0, "UP", "DOWN")
 
-  # 2. For Tier 1 raw counts: run OFFICIAL edgeR TMM (full pathogen library sizes!) + limma::voom + limma::camera!
+  # 2. For Tier 1 raw counts: run edgeR TMM (full pathogen library sizes) + limma::voom + limma::camera
   if (row$is_raw_counts == 1 && nzchar(row$raw_file)) {
     rdf <- read.csv(gzfile(file.path(frozen_dir, row$raw_file)), check.names = FALSE, row.names = 1)
     rmat <- as.matrix(rdf[, samp$sample, drop = FALSE])
     storage.mode(rmat) <- "numeric"
     rmat[is.na(rmat)] <- 0
-    # TMM normalization on ALL pathogen genes BEFORE Pfam subsetting!
+    # TMM normalization across all pathogen genes prior to Pfam subsetting
     dge <- DGEList(counts = rmat)
     dge <- calcNormFactors(dge, method = "TMM")
     keep_voom <- (rdf$has_pfam == 1) & (rdf$passes_cpm_filter == 1)
-    # Keep library sizes from full pathogen transcriptome!
+    # Retain library sizes from the full pathogen transcriptome
     dge_sub <- dge[keep_voom, , keep.lib.sizes = TRUE]
     v <- voom(dge_sub, design = design, plot = FALSE)
 
@@ -146,7 +146,7 @@ if (length(all_r_strict) > 0) {
   write.csv(df_str, file.path(out_dir, "v21_r_limma_camera_strict_mapping.csv"), row.names = FALSE)
 }
 
-# Benchmark R limma::camera (same log2 matrix AND TMM+voom) directly against Python CAMERA!
+# Benchmark R limma::camera (shared log2 matrix and TMM+voom) against Python CAMERA
 bench <- merge(
   py_res[, c("gse", "contrast", "module", "data_tier", "mean_lfc", "delta_vs_bg",
              "raw_lfc_direction", "delta_lfc_direction", "camera_direction",

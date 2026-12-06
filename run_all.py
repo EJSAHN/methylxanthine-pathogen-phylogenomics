@@ -4,15 +4,16 @@ Reproducible pipeline runner separating offline analysis replay from
 upstream online public-archive data collection.
 
 Modes:
-  --mode offline-replay (default, ZERO network access):
+  --mode offline-replay (default, no network access required):
       1. Verifies presence of all required inputs (protocol_v1.json, ML/NJ trees & VCVs,
          curated 256-proteome master table, frozen GEO matrices, and tests/test_pipeline.py).
       2. Re-runs comparative statistics (14), Pagel lambda & OU PGLS (14c), 7-spec multi-tree
-         + 50-tree + 11-transition LOTO + held-out ranking + power grid (14d), control caliper
-         sensitivity (15b), and exploratory subfamily pilot (21).
+         + 50-tree + 11-transition LOTO + held-out ranking + parametric power grid (14d),
+         distance-matching sensitivity (15b), and exploratory subfamily analysis (21).
       3. Re-runs Bioconductor R edgeR TMM + limma::voom + limma::camera on frozen GEO matrices
          (16c) if Rscript is available (or validates cached R CSVs when --skip-r is passed).
-      4. Regenerates all four publication figures (17; <= 6.50 in, base label text >= 6.0 pt, 0 clipped).
+      4. Regenerates all four publication figures (17; <= 6.50 in, base label text >= 6.0 pt,
+         bold-harmonized, 0 clipped points).
       5. Executes the 9-test mathematical invariant & regression test suite (tests/test_pipeline.py).
 
   --mode raw-collect (requires internet access + MAFFT + IQ-TREE 2 + R):
@@ -130,15 +131,15 @@ def run_offline_replay(skip_r: bool = False):
     subprocess.run([sys.executable, "-B", test_path], cwd=BASE, env=env, check=True)
 
     print("\n====================================================================")
-    print("  OFFLINE REPLAY COMPLETE — ALL SPECIFIED INVARIANTS & TESTS PASSED!")
+    print("  OFFLINE REPLAY COMPLETE — ALL SPECIFIED INVARIANTS AND TESTS PASSED")
     print("  Re-executed offline from frozen curated inputs:")
     print("    - Comparative HC3 / Freedman-Lane / wild-boot / exact / proteome screen (14)")
     print("    - Pagel lambda & OU PGLS diagnostics (14c)")
     print("    - 7-spec multi-tree, GLS 95% CIs, 50-tree sensitivity, LOTO, ranking & power grid (14d)")
-    print("    - NJ-vs-ML control caliper & Mycenaceae sensitivity (15b)")
+    print("    - NJ-vs-ML distance matching & Mycenaceae sensitivity (15b)")
     print("    - Exploratory subfamily accessibility, paralog architecture, & expression diagnostic (21)")
     print(f"    - Bioconductor R edgeR TMM + limma::voom + limma::camera ({'RE-EXECUTED' if r_executed else 'CACHED-VERIFIED'})")
-    print("    - All 4 cross-OS DejaVu Sans publication figures (17; <= 6.50 in, base label text >= 6.0 pt, 0 clipped) + tests (9/9)")
+    print("    - All 4 cross-OS DejaVu Sans publication figures (17; <= 6.50 in, base labels >= 6.0 pt, bold-harmonized) + tests (9/9)")
     print("  Not re-executed in offline mode (validated to frozen archive scope):")
     print("    - Live UniProt/NCBI/ENA/AFDB/GEO retrieval (11, 12, 15, 16) & upstream MAFFT/IQ-TREE 2 (13d)")
     print("====================================================================")
