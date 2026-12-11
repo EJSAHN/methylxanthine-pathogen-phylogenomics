@@ -558,6 +558,8 @@ def build_figure_3():
     # Panel B: Codon Nei-Gojobori dN/dS
     ax2 = fig.add_subplot(gs[0, 1])
     ax2.axhline(1.0, color="#CC3333", lw=0.8, ls=":")
+    ax2.axvline(1.5, color="#E0E0E0", lw=0.6, ls="--", zorder=1)
+    ax2.axvline(3.5, color="#E0E0E0", lw=0.6, ls="--", zorder=1)
     u_df = df_p[df_p["cds_unsaturated_valid"] == 1].copy()
     x_idx, xt, xl = 0, [], []
     for fk, _ in fams:
@@ -568,13 +570,16 @@ def build_figure_3():
             ax2.scatter(np.full(len(sub), x_idx - 0.16), sub["scaffold_omega"], c="white", edgecolors=col, lw=0.9, s=20, zorder=5)
             ax2.scatter(np.full(len(sub), x_idx + 0.16), sub["pocket_omega"], c=col, edgecolors="#111111", lw=0.4, s=22, zorder=6)
             xt.append(x_idx)
-            xl.append(f"{fam_short[fk]}\n{pt_short}\n({len(sub)})")
+            xl.append(f"{pt_short}\n({len(sub)})")
             x_idx += 1
 
     cyp_u_tot = int(c_mx["n_cds_unsat_pairs"] + c_ct["n_cds_unsat_pairs"])
     cyp_u_lt  = int(c_mx["n_omega_pocket_lt_scaffold"] + c_ct["n_omega_pocket_lt_scaffold"])
     ax2.set_xticks(xt)
     ax2.set_xticklabels(xl, fontsize=6.0)
+    for g_mid, g_lbl in [(0.5, "CYP53A1"), (2.5, "ABC-G"), (4.5, "UOX")]:
+        ax2.text(g_mid, -0.175, g_lbl, transform=ax2.get_xaxis_transform(),
+                 ha="center", va="top", fontsize=6.3, color="#111111")
     ax2.set_xlim(-0.55, 5.55)
     ax2.set_ylabel(r"Codon $\it{dN}/\it{dS}$ (ω, Nei–Gojobori)", fontsize=7.2)
     ax2.set_ylim(-0.05, 1.12)
